@@ -32,56 +32,8 @@ scene.add(transform);
 transform.addEventListener('dragging-changed', e => orbit.enabled = !e.value);
 transform.addEventListener('objectChange', updateFields);
 // Save the pre-drag model so each completed gizmo edit can be undone.
-transform.addEventListener('mouseDown', () => pushHistory());
 const objects = [];
 let selected = null;
-let history = [];
-let isRestoringHistory = false;
-
-function captureState() {
-  return objects.map(o => ({
-    name: o.name,
-    geometryData: o.geometry.toJSON(),
-    userData: JSON.parse(JSON.stringify(o.userData || {})),
-    position: o.position.toArray(),
-    rotation: o.rotation.toArray(),
-    scale: o.scale.toArray(),
-    color: o.material.color.getHex()
-  }));
-}
-function pushHistory() {
-  if (isRestoringHistory) return;
-  history.push(JSON.stringify(captureState()));
-  if (history.length > 50) history.shift();
-}
-function restoreState(snapshot) {
-  isRestoringHistory = true;
-  transform.detach();
-  clearVertexHandles();
-  objects.forEach(o => { scene.remove(o); o.geometry.dispose(); });
-  objects.length = 0;
-  const savedObjects = JSON.parse(snapshot);
-  savedObjects.forEach(saved => {
-    const geometry = new THREE.BufferGeometryLoader().parse(saved.geometryData);
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-      color: saved.color ?? 0x7895ff, metalness: 0.18, roughness: 0.38
-    }));
-    mesh.name = saved.name;
-    mesh.userData = saved.userData || {};
-    mesh.position.fromArray(saved.position);
-    mesh.rotation.fromArray(saved.rotation);
-    mesh.scale.fromArray(saved.scale);
-    scene.add(mesh);
-    objects.push(mesh);
-  });
-  selected = objects[objects.length - 1] || null;
-  if (selected) transform.attach(selected);
-  updateFields();
-  renderList();
-  isRestoringHistory = false;
-  saveProject();
-}
-
 function resize() {
   const width = Math.max(host.clientWidth, 320);
   const height = Math.max(host.clientHeight, 300);
@@ -122,7 +74,6 @@ function geometryTypeFromSaved(type) {
   return 'box';
 }
 function addShape(type, saved = null) {
-  if (!saved) pushHistory();
   const restoredGeometry = saved?.geometryData ? new THREE.BufferGeometryLoader().parse(saved.geometryData) : makeGeometry(type);
   const mesh = new THREE.Mesh(restoredGeometry, new THREE.MeshStandardMaterial({
     color: saved?.color ?? 0x7895ff, metalness: 0.18, roughness: 0.38
@@ -184,7 +135,6 @@ document.querySelectorAll('[data-mode]').forEach(button => button.addEventListen
 }));
 document.getElementById('applySize').onclick = () => {
   if (!selected) return say('Select a shape first.');
-  pushHistory();
   const target = ['X', 'Y', 'Z'].map(axis => Math.max(0.1, Number(document.getElementById('dim' + axis).value) || 1));
   const current = new THREE.Box3().setFromObject(selected).getSize(new THREE.Vector3());
   selected.scale.set(
@@ -197,11 +147,9 @@ document.getElementById('applySize').onclick = () => {
   say('Size updated.');
 };
 document.getElementById('objectName').onchange = event => {
-  if (selected) { pushHistory(); selected.name = event.target.value.trim() || 'Shape'; renderList(); }
 };
 document.getElementById('deleteBtn').onclick = () => {
   if (!selected) return;
-  pushHistory();
   scene.remove(selected);
   objects.splice(objects.indexOf(selected), 1);
   select(null);
@@ -213,12 +161,6 @@ document.getElementById('homeView').onclick = () => {
   camera.position.set(85, 75, 100);
   orbit.target.set(0, 10, 0);
   orbit.update();
-};
-document.getElementById('undoBtn').onclick = () => {
-  if (history.length < 1) return say('Nothing to undo yet.');
-  const previous = history.pop();
-  restoreState(previous);
-  say('Undo complete.');
 };
 function projectData() {
   return {
@@ -283,7 +225,6 @@ function beginVertexEdit() {
     return say('This shape has too many vertices for direct editing. Try a cube or a custom sketch.');
   }
   clearVertexHandles();
-  pushHistory();
   selected.geometry = mergeVertices(selected.geometry);
   selected.geometry.computeVertexNormals();
   selected.updateMatrixWorld(true);
@@ -357,7 +298,6 @@ function finishSketch() {
     transform.detach();
     return say('A sketch needs at least 3 points. Start again.');
   }
-  pushHistory();
   const shape = new THREE.Shape();
   sketchPoints.forEach((point, index) => {
     const x = point.x, y = -point.z;
@@ -384,7 +324,6 @@ function extrudeSelectedSketch() {
     return say('Select a finished 2D sketch first.');
   }
   const depth = Math.max(0.1, Number(document.getElementById('extrudeDepth').value) || 20);
-  pushHistory();
   const points = selected.userData.sketchPoints;
   const shape = new THREE.Shape();
   points.forEach(([x, z], index) => {
@@ -406,7 +345,6 @@ function roundSelectedCorners() {
   if (!selected || selected.geometry.type !== 'BoxGeometry') {
     return say('Round corners currently works on cube shapes.');
   }
-  pushHistory();
   const box = selected.geometry.boundingBox || new THREE.Box3().setFromBufferAttribute(selected.geometry.attributes.position);
   const size = box.getSize(new THREE.Vector3());
   const radius = Math.min(size.x, size.y, size.z) * 0.08;
