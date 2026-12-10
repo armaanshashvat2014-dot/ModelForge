@@ -473,8 +473,7 @@ if (current?.objects?.length) {
   addShape('box');
   say('Starter cube ready. Add more shapes from the left panel.');
 }
-pushHistory();
-
+ 
 // Slide-out tutorial drawer, with progress saved locally.
 const drawer = document.getElementById('tutorialDrawer');
 const backdrop = document.getElementById('tutorialBackdrop');
