@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());const unit=localStorage.getItem('mf-unit');if(unit)document.querySelectorAll('[data-unit-label]').forEach(el=>el.textContent=unit);});
