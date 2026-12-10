@@ -94,6 +94,7 @@ function addShape(type, saved = null) {
   mesh.position.set((objects.length % 3) * 27, type === 'box' || type === 'cylinder' ? 10 : 11, Math.floor(objects.length / 3) * 27);
   mesh.name = saved?.name || type[0].toUpperCase() + type.slice(1) + ' ' + (objects.length + 1);
   if (saved?.userData) mesh.userData = saved.userData;
+  mesh.userData.primitiveType = mesh.userData.primitiveType || type;
   if (saved) {
     if (saved.position) mesh.position.fromArray(saved.position);
     if (saved.rotation) mesh.rotation.fromArray(saved.rotation);
@@ -368,7 +369,7 @@ function extrudeSelectedSketch() {
   say('Sketch extruded into a 3D solid.');
 }
 function roundSelectedCorners() {
-  if (!selected || selected.geometry.type !== 'BoxGeometry') {
+  if (!selected || (selected.userData.primitiveType !== 'box' && selected.geometry.type !== 'BoxGeometry')) {
     return say('Round corners currently works on cube shapes.');
   }
   const box = selected.geometry.boundingBox || new THREE.Box3().setFromBufferAttribute(selected.geometry.attributes.position);
@@ -431,7 +432,7 @@ function performBoolean(kind) {
 }
 document.querySelectorAll('[data-boolean]').forEach(button => button.addEventListener('click', () => performBoolean(button.dataset.boolean)));
 function applyChamfer() {
-  if (!selected || selected.geometry.type !== 'BoxGeometry') return say('Chamfer currently supports a standard cube.');
+  if (!selected || (selected.userData.primitiveType !== 'box' && selected.geometry.type !== 'BoxGeometry')) return say('Chamfer currently supports a standard cube.');
   const box = selected.geometry.boundingBox || new THREE.Box3().setFromBufferAttribute(selected.geometry.attributes.position);
   const size = box.getSize(new THREE.Vector3());
   const requested = Math.max(0.1, Number(document.getElementById('edgeRadius').value) || 1.5);
@@ -449,17 +450,19 @@ document.getElementById('faceModeBtn').onclick = () => {
 document.getElementById('facePushBtn').onclick = () => {
   if (!selectedFace || selectedFace.object !== selected) return say('Select a face first.');
   const object = selectedFace.object;
-  let geometry = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
+  const wasIndexed = !!object.geometry.index;
+  let geometry = wasIndexed ? object.geometry.toNonIndexed() : object.geometry.clone();
   const position = geometry.attributes.position;
-  const faceStart = Math.floor(selectedFace.faceIndex / 2) * 6;
-  if (faceStart + 5 >= position.count) return say('This face cannot be edited.');
+  const faceStart = wasIndexed ? selectedFace.faceIndex * 3 : Math.floor(selectedFace.faceIndex / 2) * 6;
+  const faceVertexCount = wasIndexed ? 3 : 6;
+  if (faceStart + faceVertexCount > position.count) return say('This face cannot be edited.');
   const old = [];
-  for (let i = 0; i < 6; i++) old.push(new THREE.Vector3().fromBufferAttribute(position, faceStart + i));
+  for (let i = 0; i < faceVertexCount; i++) old.push(new THREE.Vector3().fromBufferAttribute(position, faceStart + i));
   const unique = [];
   old.forEach(p => { if (!unique.some(q => q.distanceTo(p) < 1e-5)) unique.push(p); });
   const normal = selectedFace.normal.clone().normalize();
   const offset = 3;
-  for (let i = 0; i < 6; i++) position.setXYZ(faceStart + i, old[i].x + normal.x * offset, old[i].y + normal.y * offset, old[i].z + normal.z * offset);
+  for (let i = 0; i < faceVertexCount; i++) position.setXYZ(faceStart + i, old[i].x + normal.x * offset, old[i].y + normal.y * offset, old[i].z + normal.z * offset);
   const center = unique.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1 / Math.max(unique.length,1));
   const u = new THREE.Vector3().crossVectors(normal, new THREE.Vector3(0,1,0));
   if (u.length() < .01) u.crossVectors(normal, new THREE.Vector3(1,0,0));
