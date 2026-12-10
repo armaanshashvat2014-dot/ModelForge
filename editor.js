@@ -80,6 +80,7 @@ function addShape(type, saved = null) {
   }));
   mesh.position.set((objects.length % 3) * 27, type === 'box' || type === 'cylinder' ? 10 : 11, Math.floor(objects.length / 3) * 27);
   mesh.name = saved?.name || type[0].toUpperCase() + type.slice(1) + ' ' + (objects.length + 1);
+  if (saved?.userData) mesh.userData = saved.userData;
   if (saved) {
     if (saved.position) mesh.position.fromArray(saved.position);
     if (saved.rotation) mesh.rotation.fromArray(saved.rotation);
@@ -177,7 +178,7 @@ function projectData() {
     name: document.querySelector('.page-title').textContent,
     updated: new Date().toISOString(),
     objects: objects.map(o => ({
-      name: o.name, geometry: o.geometry.type, geometryData: o.geometry.toJSON(), position: o.position.toArray(),
+      name: o.name, geometry: o.geometry.type, geometryData: o.geometry.toJSON(), userData: o.userData, position: o.position.toArray(),
       rotation: o.rotation.toArray(), scale: o.scale.toArray(), color: o.material.color.getHex()
     }))
   };
