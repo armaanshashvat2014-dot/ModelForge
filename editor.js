@@ -31,6 +31,8 @@ const transform = new TransformControls(camera, renderer.domElement);
 scene.add(transform);
 transform.addEventListener('dragging-changed', e => orbit.enabled = !e.value);
 transform.addEventListener('objectChange', updateFields);
+// Save the pre-drag model so each completed gizmo edit can be undone.
+transform.addEventListener('mouseDown', () => pushHistory());
 const objects = [];
 let selected = null;
 let history = [];
@@ -174,7 +176,6 @@ function updateFields() {
   });
   renderList();
 }
-function saveHistory() { pushHistory(); }
 document.querySelectorAll('[data-shape]').forEach(button => button.addEventListener('click', () => addShape(button.dataset.shape)));
 document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
   transform.setMode(button.dataset.mode);
@@ -193,7 +194,6 @@ document.getElementById('applySize').onclick = () => {
   );
   selected.updateMatrixWorld();
   updateFields();
-  saveHistory();
   say('Size updated.');
 };
 document.getElementById('objectName').onchange = event => {
