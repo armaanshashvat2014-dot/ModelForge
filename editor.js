@@ -277,6 +277,7 @@ function clearSketchPreview() {
 function startSketch() {
   finishVertexEdit();
   sketchMode = true;
+  orbit.enabled = false;
   sketchPoints = [];
   clearSketchPreview();
   transform.detach();
@@ -299,9 +300,11 @@ function addSketchPoint(point) {
 function finishSketch() {
   if (!sketchMode) return say('Start a 2D sketch first.');
   sketchMode = false;
+  orbit.enabled = true;
   if (sketchPoints.length < 3) {
     clearSketchPreview();
     sketchPoints = [];
+    orbit.enabled = true;
     transform.detach();
     return say('A sketch needs at least 3 points. Start again.');
   }
@@ -342,6 +345,7 @@ function extrudeSelectedSketch() {
   geometry.rotateX(-Math.PI / 2);
   selected.geometry.dispose();
   selected.geometry = geometry;
+  selected.rotation.set(0, 0, 0);
   selected.userData.isSketch = false;
   selected.userData.extrudedSketch = true;
   selected.updateMatrixWorld(true);
