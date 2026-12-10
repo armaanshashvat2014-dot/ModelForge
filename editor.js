@@ -26,7 +26,7 @@ scene.add(grid);
 scene.add(new THREE.AxesHelper(28));
 
 const transform = new TransformControls(camera, renderer.domElement);
-scene.add(transform.getHelper());
+scene.add(transform);
 transform.addEventListener('dragging-changed', e => orbit.enabled = !e.value);
 transform.addEventListener('objectChange', updateFields);
 const objects = [];
