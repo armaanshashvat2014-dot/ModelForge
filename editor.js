@@ -4,6 +4,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Brush, Evaluator, ADDITION, SUBTRACTION, INTERSECTION } from 'three-bvh-csg';
 
 const host = document.getElementById('viewport');
 const scene = new THREE.Scene();
@@ -31,6 +32,18 @@ const transform = new TransformControls(camera, renderer.domElement);
 scene.add(transform);
 transform.addEventListener('dragging-changed', e => orbit.enabled = !e.value);
 transform.addEventListener('objectChange', updateFields);
+const selectedObjects = [];
+let faceMode = false;
+let selectedFace = null;
+let measureMode = false;
+let measurePoints = [];
+let measureMarkers = [];
+const featureLog = [];
+function recordFeature(label) {
+  featureLog.unshift({ label, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+  const list = document.getElementById('featureTimeline');
+  if (list) list.innerHTML = featureLog.slice(0, 12).map(item => `<li><span>${item.label}</span><small>${item.time}</small></li>`).join('');
+}
 // Save the pre-drag model so each completed gizmo edit can be undone.
 const objects = [];
 let selected = null;
@@ -89,12 +102,21 @@ function addShape(type, saved = null) {
   scene.add(mesh);
   objects.push(mesh);
   select(mesh);
+  recordFeature('Add ' + type);
   renderList();
   if (!saved) { say(mesh.name + ' added.'); }
   return mesh;
 }
-function select(mesh) {
-  selected = mesh;
+function select(mesh, additive = false) {
+  if (additive && mesh) {
+    const index = selectedObjects.indexOf(mesh);
+    if (index >= 0) selectedObjects.splice(index, 1); else selectedObjects.push(mesh);
+    selected = mesh;
+  } else {
+    selected = mesh;
+    selectedObjects.length = 0;
+    if (mesh) selectedObjects.push(mesh);
+  }
   if (mesh) transform.attach(mesh); else transform.detach();
   updateFields();
   renderList();
@@ -102,6 +124,8 @@ function select(mesh) {
 function renderList() {
   const list = document.getElementById('objectList');
   list.replaceChildren();
+  const status = document.getElementById('selectionStatus');
+  if (status) status.textContent = selectedObjects.length + (selectedObjects.length === 1 ? ' object' : ' objects');
   if (!objects.length) {
     list.innerHTML = '<p class="empty-note">No shapes yet. Add one from the left to get started.</p>';
     return;
@@ -109,12 +133,12 @@ function renderList() {
   objects.forEach(mesh => {
     const row = document.createElement('button');
     row.type = 'button';
-    row.className = 'object-row' + (mesh === selected ? ' active' : '');
+    row.className = 'object-row' + (selectedObjects.includes(mesh) ? ' active' : '');
     row.innerHTML = '<span>◇</span>';
     const label = document.createElement('span');
     label.textContent = mesh.name;
     row.replaceChildren(label, document.createTextNode('›'));
-    row.onclick = () => select(mesh);
+    row.onclick = event => select(mesh, event.ctrlKey || event.metaKey);
     list.appendChild(row);
   });
 }
@@ -144,15 +168,17 @@ document.getElementById('applySize').onclick = () => {
   );
   selected.updateMatrixWorld();
   updateFields();
+  recordFeature('Resize object');
   say('Size updated.');
 };
-document.getElementById('objectName').onchange = event => {
-};
+document.getElementById('objectName').onchange = event => { if (selected) { selected.name = event.target.value.trim() || 'Shape'; renderList(); recordFeature('Rename object'); } };
 document.getElementById('deleteBtn').onclick = () => {
   if (!selected) return;
   scene.remove(selected);
   objects.splice(objects.indexOf(selected), 1);
+  selectedObjects.splice(0, selectedObjects.length);
   select(null);
+  recordFeature('Delete object');
   renderList();
   say('Shape deleted.');
 };
@@ -338,7 +364,7 @@ function extrudeSelectedSketch() {
   selected.userData.isSketch = false;
   selected.userData.extrudedSketch = true;
   selected.updateMatrixWorld(true);
-  updateFields();
+  updateFields(); recordFeature('Extrude sketch');
   say('Sketch extruded into a 3D solid.');
 }
 function roundSelectedCorners() {
@@ -347,13 +373,139 @@ function roundSelectedCorners() {
   }
   const box = selected.geometry.boundingBox || new THREE.Box3().setFromBufferAttribute(selected.geometry.attributes.position);
   const size = box.getSize(new THREE.Vector3());
-  const radius = Math.min(size.x, size.y, size.z) * 0.08;
-  const rounded = new RoundedBoxGeometry(size.x, size.y, size.z, 4, radius);
+  const requested = Math.max(0.1, Number(document.getElementById('edgeRadius').value) || 1.5);
+  const radius = Math.min(requested, size.x * 0.45, size.y * 0.45, size.z * 0.45);
+  const rounded = new RoundedBoxGeometry(size.x, size.y, size.z, 5, radius);
   selected.geometry.dispose();
   selected.geometry = rounded;
   updateFields();
+  recordFeature('Fillet edges');
   say('Cube corners rounded.');
 }
+
+function applySnapSettings() {
+  const enabled = document.getElementById('snapToggle').checked;
+  const step = Math.max(0.1, Number(document.getElementById('snapStep').value) || 1);
+  transform.translationSnap = enabled ? step : null;
+  transform.rotationSnap = enabled ? THREE.MathUtils.degToRad(step) : null;
+  transform.scaleSnap = enabled ? step / 10 : null;
+  say(enabled ? 'Transform snapping enabled.' : 'Transform snapping disabled.');
+}
+document.getElementById('snapToggle').addEventListener('change', applySnapSettings);
+document.getElementById('snapStep').addEventListener('change', applySnapSettings);
+document.querySelectorAll('[data-align]').forEach(button => button.addEventListener('click', () => {
+  if (selectedObjects.length < 2) return say('Select at least two objects with Ctrl / ⌘ in the object list.');
+  const axis = 'xyz'.indexOf(button.dataset.align);
+  const reference = new THREE.Box3().setFromObject(selectedObjects[0]).getCenter(new THREE.Vector3()).getComponent(axis);
+  selectedObjects.slice(1).forEach(object => {
+    const center = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
+    object.position.setComponent(axis, object.position.getComponent(axis) + reference - center.getComponent(axis));
+  });
+  selectedObjects.forEach(object => object.updateMatrixWorld(true));
+  updateFields(); recordFeature('Align objects · ' + button.dataset.align.toUpperCase());
+  say('Objects aligned by center.');
+}));
+function performBoolean(kind) {
+  if (selectedObjects.length !== 2) return say('Select exactly two objects with Ctrl / ⌘ in the object list.');
+  const [a, b] = selectedObjects;
+  try {
+    a.updateMatrixWorld(true); b.updateMatrixWorld(true);
+    const brushA = new Brush(a.geometry.clone(), a.material.clone());
+    const brushB = new Brush(b.geometry.clone(), b.material.clone());
+    brushA.position.copy(a.position); brushA.quaternion.copy(a.quaternion); brushA.scale.copy(a.scale); brushA.updateMatrixWorld(true);
+    brushB.position.copy(b.position); brushB.quaternion.copy(b.quaternion); brushB.scale.copy(b.scale); brushB.updateMatrixWorld(true);
+    const evaluator = new Evaluator();
+    const operation = kind === 'union' ? ADDITION : kind === 'subtract' ? SUBTRACTION : INTERSECTION;
+    const result = evaluator.evaluate(brushA, brushB, operation);
+    if (!result.geometry?.attributes?.position?.count) throw new Error('The result is empty. Check that the objects overlap.');
+    a.geometry.dispose(); a.geometry = result.geometry;
+    a.position.set(0,0,0); a.rotation.set(0,0,0); a.scale.set(1,1,1);
+    a.material = result.material || a.material;
+    scene.remove(b); b.geometry.dispose();
+    objects.splice(objects.indexOf(b), 1);
+    selectedObjects.length = 0; selectedObjects.push(a); selected = a;
+    transform.attach(a); updateFields(); renderList();
+    recordFeature('Boolean ' + kind);
+    say('Boolean ' + kind + ' completed.');
+  } catch (error) { console.error(error); say('Boolean failed: ' + (error.message || 'unsupported geometry')); }
+}
+document.querySelectorAll('[data-boolean]').forEach(button => button.addEventListener('click', () => performBoolean(button.dataset.boolean)));
+function applyChamfer() {
+  if (!selected || selected.geometry.type !== 'BoxGeometry') return say('Chamfer currently supports a standard cube.');
+  const box = selected.geometry.boundingBox || new THREE.Box3().setFromBufferAttribute(selected.geometry.attributes.position);
+  const size = box.getSize(new THREE.Vector3());
+  const requested = Math.max(0.1, Number(document.getElementById('edgeRadius').value) || 1.5);
+  const bevel = Math.min(requested, size.x * .2, size.y * .2, size.z * .2);
+  selected.geometry.dispose();
+  selected.geometry = new RoundedBoxGeometry(size.x, size.y, size.z, 1, bevel);
+  updateFields(); recordFeature('Chamfer edges'); say('Chamfer applied with flat bevels.');
+}
+document.getElementById('chamferBtn').onclick = applyChamfer;
+document.getElementById('faceModeBtn').onclick = () => {
+  faceMode = !faceMode; measureMode = false; selectedFace = null;
+  document.getElementById('faceModeBtn').classList.toggle('selected', faceMode);
+  say(faceMode ? 'Face selection active. Click a face on a model.' : 'Face selection disabled.');
+};
+document.getElementById('facePushBtn').onclick = () => {
+  if (!selectedFace || selectedFace.object !== selected) return say('Select a face first.');
+  const object = selectedFace.object;
+  let geometry = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
+  const position = geometry.attributes.position;
+  const faceStart = Math.floor(selectedFace.faceIndex / 2) * 6;
+  if (faceStart + 5 >= position.count) return say('This face cannot be edited.');
+  const old = [];
+  for (let i = 0; i < 6; i++) old.push(new THREE.Vector3().fromBufferAttribute(position, faceStart + i));
+  const unique = [];
+  old.forEach(p => { if (!unique.some(q => q.distanceTo(p) < 1e-5)) unique.push(p); });
+  const normal = selectedFace.normal.clone().normalize();
+  const offset = 3;
+  for (let i = 0; i < 6; i++) position.setXYZ(faceStart + i, old[i].x + normal.x * offset, old[i].y + normal.y * offset, old[i].z + normal.z * offset);
+  const center = unique.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1 / Math.max(unique.length,1));
+  const u = new THREE.Vector3().crossVectors(normal, new THREE.Vector3(0,1,0));
+  if (u.length() < .01) u.crossVectors(normal, new THREE.Vector3(1,0,0));
+  u.normalize(); const v = new THREE.Vector3().crossVectors(normal,u).normalize();
+  unique.sort((a,b)=>Math.atan2(a.clone().sub(center).dot(v),a.clone().sub(center).dot(u))-Math.atan2(b.clone().sub(center).dot(v),b.clone().sub(center).dot(u)));
+  const extra=[];
+  for(let i=0;i<unique.length;i++){
+    const p=unique[i], q=unique[(i+1)%unique.length], pn=p.clone().addScaledVector(normal,offset), qn=q.clone().addScaledVector(normal,offset);
+    extra.push(p.x,p.y,p.z,q.x,q.y,q.z,qn.x,qn.y,qn.z,p.x,p.y,p.z,qn.x,qn.y,qn.z,pn.x,pn.y,pn.z);
+  }
+  const merged = [...position.array, ...extra];
+  const next = new THREE.BufferGeometry();
+  next.setAttribute('position', new THREE.Float32BufferAttribute(merged,3));
+  next.computeVertexNormals(); next.computeBoundingBox(); next.computeBoundingSphere();
+  object.geometry.dispose(); object.geometry = next;
+  selectedFace = null; updateFields(); recordFeature('Push / pull face'); say('Face pushed outward.');
+};
+document.getElementById('measureBtn').onclick = () => {
+  measureMode = !measureMode; faceMode = false; measurePoints = [];
+  measureMarkers.forEach(marker=>scene.remove(marker)); measureMarkers=[];
+  document.getElementById('faceModeBtn').classList.remove('selected');
+  document.getElementById('measureBtn').classList.toggle('selected',measureMode);
+  say(measureMode ? 'Measure mode: click two points on the model.' : 'Measure mode disabled.');
+};
+function handleFaceOrMeasureHit(hit) {
+  if (faceMode) {
+    selectedFace = { object: hit.object, faceIndex: hit.faceIndex, point: hit.point.clone(), normal: hit.face.normal.clone() };
+    select(hit.object);
+    say('Face selected. Use Push / pull face to extrude it.');
+    return true;
+  }
+  if (measureMode) {
+    measurePoints.push(hit.point.clone());
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(.7,12,8),new THREE.MeshBasicMaterial({color:0x55d6d0,depthTest:false}));
+    marker.position.copy(hit.point); scene.add(marker); measureMarkers.push(marker);
+    if (measurePoints.length === 2) {
+      const distance = measurePoints[0].distanceTo(measurePoints[1]);
+      say('Measured distance: ' + distance.toFixed(2) + ' units.');
+      measureMode=false; document.getElementById('measureBtn').classList.remove('selected');
+      recordFeature('Measure distance');
+    } else say('First point set. Select the second point.');
+    return true;
+  }
+  return false;
+}
+
 document.getElementById('editVerticesBtn').onclick = beginVertexEdit;
 document.getElementById('finishVerticesBtn').onclick = finishVertexEdit;
 document.getElementById('roundCornersBtn').onclick = roundSelectedCorners;
@@ -400,7 +552,7 @@ renderer.domElement.addEventListener('pointerdown', event => {
   const raycaster = new THREE.Raycaster();
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(objects, false);
-  if (hits.length) select(hits[0].object);
+  if (hits.length) { if (handleFaceOrMeasureHit(hits[0])) return; select(hits[0].object); }
 });
 const current = JSON.parse(localStorage.getItem('mf-current') || 'null');
 if (current?.objects?.length) {
