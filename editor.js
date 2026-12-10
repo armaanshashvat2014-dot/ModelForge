@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const host = document.getElementById('viewport');
 const scene = new THREE.Scene();
@@ -73,7 +75,7 @@ function geometryTypeFromSaved(type) {
   return 'box';
 }
 function addShape(type, saved = null) {
-  const mesh = new THREE.Mesh(makeGeometry(type), new THREE.MeshStandardMaterial({
+  const restoredGeometry = saved?.geometryData ? new THREE.BufferGeometryLoader().parse(saved.geometryData) : makeGeometry(type);\n  const mesh = new THREE.Mesh(restoredGeometry, new THREE.MeshStandardMaterial({
     color: saved?.color ?? 0x7895ff, metalness: 0.18, roughness: 0.38
   }));
   mesh.position.set((objects.length % 3) * 27, type === 'box' || type === 'cylinder' ? 10 : 11, Math.floor(objects.length / 3) * 27);
@@ -175,7 +177,7 @@ function projectData() {
     name: document.querySelector('.page-title').textContent,
     updated: new Date().toISOString(),
     objects: objects.map(o => ({
-      name: o.name, geometry: o.geometry.type, position: o.position.toArray(),
+      name: o.name, geometry: o.geometry.type, geometryData: o.geometry.toJSON(), position: o.position.toArray(),
       rotation: o.rotation.toArray(), scale: o.scale.toArray(), color: o.material.color.getHex()
     }))
   };
@@ -207,7 +209,197 @@ document.getElementById('exportBtn').onclick = () => {
   URL.revokeObjectURL(url);
   say('STL file exported.');
 };
+
+let vertexMode = false;
+let vertexHandles = [];
+let activeVertexHandle = null;
+let sketchMode = false;
+let sketchPoints = [];
+let sketchLine = null;
+let sketchDots = [];
+
+function clearVertexHandles() {
+  vertexHandles.forEach(handle => scene.remove(handle));
+  vertexHandles = [];
+  activeVertexHandle = null;
+}
+function finishVertexEdit() {
+  vertexMode = false;
+  clearVertexHandles();
+  if (selected) transform.attach(selected); else transform.detach();
+  say('Vertex editing finished.');
+}
+function beginVertexEdit() {
+  if (!selected) return say('Select a shape first.');
+  if (selected.geometry.attributes.position.count > 150) {
+    return say('This shape has too many vertices for direct editing. Try a cube or a custom sketch.');
+  }
+  clearVertexHandles();
+  selected.geometry = mergeVertices(selected.geometry);
+  selected.geometry.computeVertexNormals();
+  selected.updateMatrixWorld(true);
+  vertexMode = true;
+  const positions = selected.geometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const handle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.85, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0x55d6d0, depthTest: false })
+    );
+    handle.position.copy(selected.localToWorld(new THREE.Vector3().fromBufferAttribute(positions, i)));
+    handle.renderOrder = 20;
+    handle.userData.vertexIndex = i;
+    scene.add(handle);
+    vertexHandles.push(handle);
+  }
+  transform.detach();
+  if (vertexHandles.length) {
+    activeVertexHandle = vertexHandles[0];
+    transform.attach(activeVertexHandle);
+  }
+  say('Vertex mode: select a turquoise point, then move it.');
+}
+transform.addEventListener('objectChange', () => {
+  if (!vertexMode || !selected || !activeVertexHandle) return;
+  const attr = selected.geometry.attributes.position;
+  const local = selected.worldToLocal(activeVertexHandle.position.clone());
+  attr.setXYZ(activeVertexHandle.userData.vertexIndex, local.x, local.y, local.z);
+  attr.needsUpdate = true;
+  selected.geometry.computeVertexNormals();
+  selected.geometry.computeBoundingBox();
+  selected.geometry.computeBoundingSphere();
+});
+function clearSketchPreview() {
+  if (sketchLine) scene.remove(sketchLine);
+  sketchLine = null;
+  sketchDots.forEach(dot => scene.remove(dot));
+  sketchDots = [];
+}
+function startSketch() {
+  finishVertexEdit();
+  sketchMode = true;
+  sketchPoints = [];
+  clearSketchPreview();
+  transform.detach();
+  say('2D sketch started. Click the grid to place outline points.');
+}
+function addSketchPoint(point) {
+  sketchPoints.push(point.clone());
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 8), new THREE.MeshBasicMaterial({ color: 0x55d6d0 }));
+  dot.position.copy(point);
+  scene.add(dot);
+  sketchDots.push(dot);
+  if (sketchLine) scene.remove(sketchLine);
+  const pts = sketchPoints.concat(sketchPoints.length > 2 ? [sketchPoints[0]] : []);
+  sketchLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: 0x91a5ff })
+  );
+  scene.add(sketchLine);
+}
+function finishSketch() {
+  if (!sketchMode) return say('Start a 2D sketch first.');
+  sketchMode = false;
+  if (sketchPoints.length < 3) {
+    clearSketchPreview();
+    sketchPoints = [];
+    transform.detach();
+    return say('A sketch needs at least 3 points. Start again.');
+  }
+  const shape = new THREE.Shape();
+  sketchPoints.forEach((point, index) => {
+    const x = point.x, y = -point.z;
+    if (index === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+  });
+  shape.closePath();
+  const mesh = new THREE.Mesh(
+    new THREE.ShapeGeometry(shape),
+    new THREE.MeshStandardMaterial({ color: 0x79a0ff, metalness: 0.12, roughness: 0.42, side: THREE.DoubleSide })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.name = '2D Sketch ' + (objects.length + 1);
+  mesh.userData.sketchPoints = sketchPoints.map(p => [p.x, p.z]);
+  mesh.userData.isSketch = true;
+  scene.add(mesh);
+  objects.push(mesh);
+  clearSketchPreview();
+  sketchPoints = [];
+  select(mesh);
+  saveHistory();
+  say('2D sketch created. Set an extrusion depth and press Extrude.');
+}
+function extrudeSelectedSketch() {
+  if (!selected?.userData.isSketch || !selected.userData.sketchPoints) {
+    return say('Select a finished 2D sketch first.');
+  }
+  const depth = Math.max(0.1, Number(document.getElementById('extrudeDepth').value) || 20);
+  const points = selected.userData.sketchPoints;
+  const shape = new THREE.Shape();
+  points.forEach(([x, z], index) => {
+    if (index === 0) shape.moveTo(x, -z); else shape.lineTo(x, -z);
+  });
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 12 });
+  geometry.rotateX(-Math.PI / 2);
+  selected.geometry.dispose();
+  selected.geometry = geometry;
+  selected.userData.isSketch = false;
+  selected.userData.extrudedSketch = true;
+  selected.updateMatrixWorld(true);
+  updateFields();
+  saveHistory();
+  say('Sketch extruded into a 3D solid.');
+}
+function roundSelectedCorners() {
+  if (!selected || selected.geometry.type !== 'BoxGeometry') {
+    return say('Round corners currently works on cube shapes.');
+  }
+  const box = selected.geometry.boundingBox || new THREE.Box3().setFromBufferAttribute(selected.geometry.attributes.position);
+  const size = box.getSize(new THREE.Vector3());
+  const radius = Math.min(size.x, size.y, size.z) * 0.08;
+  const rounded = new RoundedBoxGeometry(size.x, size.y, size.z, 4, radius);
+  selected.geometry.dispose();
+  selected.geometry = rounded;
+  updateFields();
+  saveHistory();
+  say('Cube corners rounded.');
+}
+document.getElementById('editVerticesBtn').onclick = beginVertexEdit;
+document.getElementById('finishVerticesBtn').onclick = finishVertexEdit;
+document.getElementById('roundCornersBtn').onclick = roundSelectedCorners;
+document.getElementById('startSketchBtn').onclick = startSketch;
+document.getElementById('finishSketchBtn').onclick = finishSketch;
+document.getElementById('extrudeBtn').onclick = extrudeSelectedSketch;
+
 renderer.domElement.addEventListener('pointerdown', event => {
+  if (sketchMode) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, camera);
+    const point = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), point)) {
+      addSketchPoint(point);
+    }
+    return;
+  }
+  if (vertexMode) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(vertexHandles, false);
+    if (hits.length) {
+      activeVertexHandle = hits[0].object;
+      transform.attach(activeVertexHandle);
+    }
+    return;
+  }
   if (transform.dragging) return;
   const rect = renderer.domElement.getBoundingClientRect();
   const pointer = new THREE.Vector2(
