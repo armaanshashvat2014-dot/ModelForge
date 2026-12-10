@@ -32,6 +32,7 @@ const transform = new TransformControls(camera, renderer.domElement);
 scene.add(transform);
 transform.addEventListener('dragging-changed', e => orbit.enabled = !e.value);
 transform.addEventListener('objectChange', updateFields);
+transform.addEventListener('mouseUp', () => { if (selected) recordFeature('Transform object'); });
 const selectedObjects = [];
 let faceMode = false;
 let selectedFace = null;
@@ -461,7 +462,7 @@ document.getElementById('facePushBtn').onclick = () => {
   const unique = [];
   old.forEach(p => { if (!unique.some(q => q.distanceTo(p) < 1e-5)) unique.push(p); });
   const normal = selectedFace.normal.clone().normalize();
-  const offset = 3;
+  const offset = Math.max(0.1, Number(document.getElementById('extrudeDepth').value) || 3);
   for (let i = 0; i < faceVertexCount; i++) position.setXYZ(faceStart + i, old[i].x + normal.x * offset, old[i].y + normal.y * offset, old[i].z + normal.z * offset);
   const center = unique.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1 / Math.max(unique.length,1));
   const u = new THREE.Vector3().crossVectors(normal, new THREE.Vector3(0,1,0));
