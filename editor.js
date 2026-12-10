@@ -75,7 +75,8 @@ function geometryTypeFromSaved(type) {
   return 'box';
 }
 function addShape(type, saved = null) {
-  const restoredGeometry = saved?.geometryData ? new THREE.BufferGeometryLoader().parse(saved.geometryData) : makeGeometry(type);\n  const mesh = new THREE.Mesh(restoredGeometry, new THREE.MeshStandardMaterial({
+  const restoredGeometry = saved?.geometryData ? new THREE.BufferGeometryLoader().parse(saved.geometryData) : makeGeometry(type);
+  const mesh = new THREE.Mesh(restoredGeometry, new THREE.MeshStandardMaterial({
     color: saved?.color ?? 0x7895ff, metalness: 0.18, roughness: 0.38
   }));
   mesh.position.set((objects.length % 3) * 27, type === 'box' || type === 'cylinder' ? 10 : 11, Math.floor(objects.length / 3) * 27);
