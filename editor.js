@@ -590,3 +590,89 @@ document.getElementById('closeTutorial').onclick = () => setTutorialOpen(false);
 backdrop.onclick = () => setTutorialOpen(false);
 document.getElementById('resetDrawerTutorial').onclick = () => { checks.forEach(check => check.checked = false); updateTutorialProgress(); };
 updateTutorialProgress();
+
+
+// AI Design Refiner: sends the selected model, sketch, or written brief to a
+// user-configured backend. No provider key is stored in this static website.
+const aiState = { mode: 'model', sketchData: null, pendingDesign: null };
+const aiEndpointInput = document.getElementById('aiEndpoint');
+const aiMessage = document.getElementById('aiRefinerMessage');
+const aiSketchCanvas = document.getElementById('aiSketchCanvas');
+if (aiEndpointInput) {
+  aiEndpointInput.value = localStorage.getItem('mf-ai-endpoint') || '';
+  aiEndpointInput.addEventListener('change', () => localStorage.setItem('mf-ai-endpoint', aiEndpointInput.value.trim()));
+}
+function updateAiSelectionSummary() {
+  const summary = document.getElementById('aiSelectionSummary');
+  if (!summary) return;
+  if (!selected) { summary.textContent = 'No object selected yet. Select a rough model in the viewport.'; return; }
+  const size = new THREE.Box3().setFromObject(selected).getSize(new THREE.Vector3());
+  summary.textContent = selected.name + ' · ' + size.x.toFixed(1) + ' × ' + size.y.toFixed(1) + ' × ' + size.z.toFixed(1) + ' mm';
+}
+const originalSelectForAI = select;
+select = function(mesh, additive = false) {
+  originalSelectForAI(mesh, additive);
+  updateAiSelectionSummary();
+};
+document.querySelectorAll('[data-ai-mode]').forEach(tab => tab.addEventListener('click', () => {
+  aiState.mode = tab.dataset.aiMode;
+  document.querySelectorAll('[data-ai-mode]').forEach(item => item.classList.toggle('active', item === tab));
+  document.getElementById('aiModelPanel').hidden = aiState.mode !== 'model';
+  document.getElementById('aiSketchPanel').hidden = aiState.mode !== 'sketch';
+  document.getElementById('aiTextPanel').hidden = aiState.mode !== 'text';
+  aiMessage.textContent = aiState.mode === 'model' ? 'Select the rough 3D object you want refined.' : aiState.mode === 'sketch' ? 'Draw an outline or upload a sketch.' : 'Describe the object and what it should do.';
+}));
+if (aiSketchCanvas) {
+  const ctx = aiSketchCanvas.getContext('2d');
+  const drawBackground = () => { ctx.fillStyle = '#f5f7fb'; ctx.fillRect(0,0,aiSketchCanvas.width,aiSketchCanvas.height); ctx.strokeStyle='#dce2ec';ctx.lineWidth=1;for(let x=0;x<aiSketchCanvas.width;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,aiSketchCanvas.height);ctx.stroke()}for(let y=0;y<aiSketchCanvas.height;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(aiSketchCanvas.width,y);ctx.stroke()} };
+  drawBackground();
+  let drawing=false;
+  const point=e=>{const r=aiSketchCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*aiSketchCanvas.width/r.width,y:(e.clientY-r.top)*aiSketchCanvas.height/r.height}};
+  aiSketchCanvas.addEventListener('pointerdown',e=>{drawing=true;aiSketchCanvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.strokeStyle='#17243a';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';});
+  aiSketchCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+  const stop=()=>{if(drawing){drawing=false;aiState.sketchData=aiSketchCanvas.toDataURL('image/png');}};
+  aiSketchCanvas.addEventListener('pointerup',stop);aiSketchCanvas.addEventListener('pointercancel',stop);
+  document.getElementById('clearAiSketch').onclick=()=>{drawBackground();aiState.sketchData=null;};
+  document.getElementById('aiSketchUpload').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{aiState.sketchData=reader.result;const img=new Image();img.onload=()=>{drawBackground();const scale=Math.min(aiSketchCanvas.width/img.width,aiSketchCanvas.height/img.height);const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(aiSketchCanvas.width-w)/2,(aiSketchCanvas.height-h)/2,w,h);};img.src=reader.result;};reader.readAsDataURL(file);});
+}
+function aiModelPayload() {
+  if (!selected) throw new Error('Select a 3D object first.');
+  return {name:selected.name,geometry:selected.geometry.toJSON(),position:selected.position.toArray(),rotation:selected.rotation.toArray(),scale:selected.scale.toArray(),dimensions:(()=>{const s=new THREE.Box3().setFromObject(selected).getSize(new THREE.Vector3());return{x:s.x,y:s.y,z:s.z};})()};
+}
+document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
+  const endpoint=aiEndpointInput.value.trim();
+  if(!endpoint){aiMessage.textContent='Connect a backend endpoint first. This static GitHub Pages app cannot safely hold an AI provider key.';return;}
+  const button=document.getElementById('runAiRefiner');
+  let input;
+  try {
+    if(aiState.mode==='model') input={type:'model',model:aiModelPayload()};
+    else if(aiState.mode==='sketch'){if(!aiState.sketchData)throw new Error('Draw or upload a sketch first.');input={type:'sketch',image:aiState.sketchData};}
+    else {const prompt=document.getElementById('aiDesignPrompt').value.trim();if(!prompt)throw new Error('Write a short description first.');input={type:'text',prompt};}
+  } catch(error){aiMessage.textContent=error.message;return;}
+  button.disabled=true;button.textContent='Refining…';aiMessage.textContent='Sending your design brief to the connected service…';
+  try {
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,preferences:{preserveIntent:document.getElementById('aiPreserveIntent').checked,practicalGeometry:document.getElementById('aiPracticalDesign').checked,units:'mm'}})});
+    if(!response.ok)throw new Error('AI service returned HTTP '+response.status+'.');
+    const result=await response.json();
+    if(!result||typeof result!=='object'||!['box','sphere','cylinder','cone','torus'].includes(result.geometryType))throw new Error('The service response needs geometryType: box, sphere, cylinder, cone, or torus.');
+    const dims=result.dimensions||{};
+    const dimensions={x:Math.max(1,Number(dims.x)||20),y:Math.max(1,Number(dims.y)||20),z:Math.max(1,Number(dims.z)||20)};
+    aiState.pendingDesign={name:String(result.name||'AI refined concept').slice(0,80),geometryType:result.geometryType,dimensions,description:String(result.description||'Refined concept ready to preview.').slice(0,500)};
+    document.getElementById('aiPreviewName').textContent=aiState.pendingDesign.name;
+    document.getElementById('aiPreviewDescription').textContent=aiState.pendingDesign.description+' Suggested size: '+dimensions.x+' × '+dimensions.y+' × '+dimensions.z+' mm.';
+    document.getElementById('aiRefinerPreview').hidden=false;
+    aiMessage.textContent='Refinement received. Review the concept before applying it.';
+  } catch(error){aiMessage.textContent='Could not refine: '+error.message;}
+  finally{button.disabled=false;button.textContent='✦ Refine design';}
+});
+document.getElementById('applyAiDesign')?.addEventListener('click',()=>{
+  const design=aiState.pendingDesign;if(!design)return;
+  const mesh=addShape(design.geometryType);
+  mesh.name=design.name;
+  const base=new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+  mesh.scale.set(design.dimensions.x/(base.x||1),design.dimensions.y/(base.y||1),design.dimensions.z/(base.z||1));
+  mesh.updateMatrixWorld(true);updateFields();renderList();recordFeature('Apply AI refined concept');
+  aiMessage.textContent='Concept added to your workspace. Review dimensions and geometry before manufacturing.';
+  document.getElementById('aiRefinerPreview').hidden=true;aiState.pendingDesign=null;
+});
+updateAiSelectionSummary();
