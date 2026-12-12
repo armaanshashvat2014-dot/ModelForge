@@ -87,8 +87,25 @@ function geometryTypeFromSaved(type) {
   if (type?.includes('Torus')) return 'torus';
   return 'box';
 }
+// Store the real vertex data, so edited, rounded and extruded shapes reopen correctly.
+function packGeometry(geometry) {
+  const plain = new THREE.BufferGeometry().copy(geometry);
+  delete plain.parameters;
+  plain.uuid = geometry.uuid;
+  return plain.toJSON();
+}
+function restoreGeometry(json, type) {
+  try {
+    if (json.data) return new THREE.BufferGeometryLoader().parse(json);
+    // Projects saved by the earlier version only contain the shape's settings.
+    return THREE[json.type].fromJSON(json);
+  } catch (error) {
+    console.warn('Could not restore a shape exactly', error);
+    return makeGeometry(type);
+  }
+}
 function addShape(type, saved = null) {
-  const restoredGeometry = saved?.geometryData ? new THREE.BufferGeometryLoader().parse(saved.geometryData) : makeGeometry(type);
+  const restoredGeometry = saved?.geometryData ? restoreGeometry(saved.geometryData, type) : makeGeometry(type);
   const mesh = new THREE.Mesh(restoredGeometry, new THREE.MeshStandardMaterial({
     color: saved?.color ?? 0x7895ff, metalness: 0.18, roughness: 0.38
   }));
@@ -195,12 +212,23 @@ function projectData() {
     name: document.querySelector('.page-title').textContent,
     updated: new Date().toISOString(),
     objects: objects.map(o => ({
-      name: o.name, geometry: o.geometry.type, geometryData: o.geometry.toJSON(), userData: o.userData, position: o.position.toArray(),
-      rotation: o.rotation.toArray(), scale: o.scale.toArray(), color: o.material.color.getHex()
+      name: o.name, geometry: o.geometry.type, geometryData: packGeometry(o.geometry), userData: o.userData, position: o.position.toArray(),
+      rotation: o.rotation.toArray(), scale: o.scale.toArray(), color: [o.material].flat()[0].color.getHex()
     }))
   };
 }
+const projectTitle = document.querySelector('.page-title');
+function renameProject() {
+  const name = prompt('Name your project:', projectTitle.textContent === 'Untitled design' ? '' : projectTitle.textContent)?.trim();
+  if (!name) return false;
+  const taken = JSON.parse(localStorage.getItem('mf-projects') || '[]').some(p => p.name === name);
+  if (taken && name !== projectTitle.textContent && !confirm('A project called "' + name + '" already exists. Saving will replace it. Continue?')) return false;
+  projectTitle.textContent = name;
+  return true;
+}
+projectTitle.onclick = () => { if (renameProject()) say('Name changed. Press Save to keep it.'); };
 function saveProject() {
+  if (projectTitle.textContent === 'Untitled design' && !renameProject()) return say('Not saved. Give your project a name first.');
   const data = projectData();
   const all = JSON.parse(localStorage.getItem('mf-projects') || '[]');
   const index = all.findIndex(p => p.name === data.name);
@@ -560,6 +588,7 @@ renderer.domElement.addEventListener('pointerdown', event => {
 });
 const current = JSON.parse(localStorage.getItem('mf-current') || 'null');
 if (current?.objects?.length) {
+  if (current.name) document.querySelector('.page-title').textContent = current.name;
   current.objects.forEach(saved => addShape(geometryTypeFromSaved(saved.geometry), saved));
   renderList();
 } else {
@@ -681,3 +710,58 @@ const aiStatusBadge=document.getElementById('aiConnectionStatus');
 function refreshAiConnectionStatus(){const configured=!!aiEndpointInput.value.trim();aiStatusBadge.textContent=configured?'Endpoint configured · ready to test':'AI service not connected';aiStatusBadge.classList.toggle('configured',configured);}
 aiEndpointInput.addEventListener('input',refreshAiConnectionStatus);
 refreshAiConnectionStatus();
+
+// Undo: remember the scene after each change and step back through those snapshots.
+const undoHistory = [];
+const snapshot = () => JSON.stringify(projectData().objects);
+function remember() {
+  if (transform.dragging) return;
+  const state = snapshot();
+  if (state === undoHistory[undoHistory.length - 1]) return;
+  undoHistory.push(state);
+  if (undoHistory.length > 30) undoHistory.shift();
+}
+function undo() {
+  if (sketchMode) return say('Finish the sketch before using Undo.');
+  if (transform.dragging) return;
+  remember();
+  if (undoHistory.length < 2) return say('Nothing to undo.');
+  undoHistory.pop();
+  vertexMode = false;
+  clearVertexHandles();
+  selectedFace = null;
+  const selectedName = selected?.name;
+  select(null);
+  objects.splice(0).forEach(mesh => scene.remove(mesh));
+  JSON.parse(undoHistory[undoHistory.length - 1]).forEach(saved => {
+    const mesh = new THREE.Mesh(
+      restoreGeometry(saved.geometryData, saved.userData.primitiveType),
+      new THREE.MeshStandardMaterial({ color: saved.color, metalness: 0.18, roughness: 0.38, side: saved.userData.isSketch ? THREE.DoubleSide : THREE.FrontSide })
+    );
+    mesh.name = saved.name;
+    mesh.userData = saved.userData;
+    mesh.position.fromArray(saved.position);
+    mesh.rotation.fromArray(saved.rotation);
+    mesh.scale.fromArray(saved.scale);
+    mesh.updateMatrixWorld(true);
+    scene.add(mesh);
+    objects.push(mesh);
+  });
+  select(objects.find(mesh => mesh.name === selectedName) || null);
+  if (!selected) document.getElementById('objectName').value = '';
+  undoHistory[undoHistory.length - 1] = snapshot();
+  recordFeature('Undo');
+  say('Last change undone.');
+}
+const rememberSoon = () => setTimeout(remember, 0);
+document.addEventListener('click', rememberSoon);
+document.addEventListener('change', rememberSoon);
+transform.addEventListener('mouseUp', rememberSoon);
+document.getElementById('undoBtn').onclick = undo;
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.key.toLowerCase() !== 'z') return;
+  if (event.target.matches('input:not([type="checkbox"]), textarea')) return;
+  event.preventDefault();
+  undo();
+});
+remember();
