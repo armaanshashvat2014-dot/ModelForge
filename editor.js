@@ -676,3 +676,8 @@ document.getElementById('applyAiDesign')?.addEventListener('click',()=>{
   document.getElementById('aiRefinerPreview').hidden=true;aiState.pendingDesign=null;
 });
 updateAiSelectionSummary();
+
+const aiStatusBadge=document.getElementById('aiConnectionStatus');
+function refreshAiConnectionStatus(){const configured=!!aiEndpointInput.value.trim();aiStatusBadge.textContent=configured?'Endpoint configured · ready to test':'AI service not connected';aiStatusBadge.classList.toggle('configured',configured);}
+aiEndpointInput.addEventListener('input',refreshAiConnectionStatus);
+refreshAiConnectionStatus();
