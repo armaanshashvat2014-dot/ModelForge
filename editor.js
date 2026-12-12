@@ -628,7 +628,7 @@ const aiEndpointInput = document.getElementById('aiEndpoint');
 const aiMessage = document.getElementById('aiRefinerMessage');
 const aiSketchCanvas = document.getElementById('aiSketchCanvas');
 if (aiEndpointInput) {
-  aiEndpointInput.value = localStorage.getItem('mf-ai-endpoint') || '';
+  aiEndpointInput.value = localStorage.getItem('mf-ai-endpoint') || 'https://complex-buddy-ai.lovable.app/functions/v1/public-ai-api';
   aiEndpointInput.addEventListener('change', () => localStorage.setItem('mf-ai-endpoint', aiEndpointInput.value.trim()));
 }
 function updateAiSelectionSummary() {
@@ -707,7 +707,7 @@ document.getElementById('applyAiDesign')?.addEventListener('click',()=>{
 updateAiSelectionSummary();
 
 const aiStatusBadge=document.getElementById('aiConnectionStatus');
-function refreshAiConnectionStatus(){const configured=!!aiEndpointInput.value.trim();aiStatusBadge.textContent=configured?'Endpoint configured · ready to test':'AI service not connected';aiStatusBadge.classList.toggle('configured',configured);}
+function refreshAiConnectionStatus(){const configured=!!aiEndpointInput.value.trim();aiStatusBadge.textContent=configured?'Endpoint set · connection not yet tested':'AI service not connected';aiStatusBadge.classList.toggle('configured',configured);}
 aiEndpointInput.addEventListener('input',refreshAiConnectionStatus);
 refreshAiConnectionStatus();
 
