@@ -21,6 +21,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      LOVABLE_API_KEY: ${{ secrets.LOVABLE_API_KEY }}
       PROJECT_REF: raujzsawwpmixwlcgcgs
 
     steps:
@@ -49,6 +50,10 @@ jobs:
 
       - name: Apply database migrations
         run: supabase db push --linked --yes
+
+      - name: Sync optional AI provider key from GitHub Secrets
+        if: env.LOVABLE_API_KEY != ''
+        run: supabase secrets set "LOVABLE_API_KEY=$LOVABLE_API_KEY" --project-ref "$PROJECT_REF" --yes
 
       - name: Select public no-key Edge Function
         run: cp public-access/public-ai-api.ts supabase/functions/public-ai-api/index.ts
