@@ -22,7 +22,7 @@ When Lovable credits are available, deploy the public-access variant:
    - 10 requests per network per UTC day;
    - 100 requests total across ModelForge per UTC day;
    - request-size validation and origin checks.
-5. After the Edge Function is deployed, remove the temporary personal-key input from the frontend and send requests without an Authorization header.
+5. The frontend now allows the key field to be left blank. After the public Edge Function is deployed, visitors can refine designs without entering any key. The personal-key field can be removed later; while the old function is still deployed, users who leave it blank will receive the expected missing-key 401.
 
 **Cost warning:** Public requests consume the owner's Lovable AI allowance. The global daily cap is intentionally conservative. A visitor can still invoke the public endpoint outside the website, so CORS alone is not security; the server-side rate limits are essential. Consider adding a CAPTCHA/Turnstile challenge and monitoring usage before promoting the feature widely.
 
