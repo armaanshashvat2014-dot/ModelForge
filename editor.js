@@ -759,7 +759,15 @@ function extractAiDesign(payload) {
 }
 
 document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
-  const endpoint = AI_ENDPOINT;
+  const configuredVaarApi = String(window.MODELFORGE_VAAR_API_BASE || '').replace(/\\/+$/, '');
+  const usePublicVaarGateway = !activeApiKey && Boolean(configuredVaarApi);
+  if (!activeApiKey && !usePublicVaarGateway) {
+    aiMessage.textContent = 'The shared keyless AI backend has not been deployed yet. For now, enter your personal mle_ key, or try again after VAAR API Hub is connected.';
+    return;
+  }
+  const endpoint = usePublicVaarGateway
+    ? configuredVaarApi + '/public/v1/chat/completions'
+    : AI_ENDPOINT;
   const button = document.getElementById('runAiRefiner');
   let input;
   try {
