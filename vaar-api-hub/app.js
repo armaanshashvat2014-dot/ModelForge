@@ -28,7 +28,8 @@ async function loadModels() {
     if (!r.ok) throw new Error("Model list returned HTTP " + r.status);
     const data = await r.json();
     $("modelSelect").innerHTML = '<option value="auto">Auto — best available</option>';
-    for (const m of data.data || []) {\n      if (m.id === "auto") continue;
+    for (const m of data.data || []) {
+      if (m.id === "auto") continue;
       const option = document.createElement("option");
       option.value = m.id;
       option.textContent = m.id;
