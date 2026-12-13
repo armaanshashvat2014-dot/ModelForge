@@ -33,3 +33,32 @@ When Lovable credits are available, deploy the public-access variant:
 ## AI shape behaviour
 
 The frontend currently asks the AI for one base solid type (`box`, `sphere`, `cylinder`, `cone`, or `torus`) plus overall dimensions. It scales that primitive; it does not generate a detailed custom mesh yet. The refiner first creates a preview. The visitor must click **Apply to workspace** to add it to the 3D scene.
+
+
+## Deploy automatically from GitHub
+
+The repository now includes `.github/workflows/deploy-modelforge-ai.yml`. GitHub Actions deploys the public-access Edge Function and applies the SQL migrations to Supabase. It does not put the AI provider key into the website.
+
+Before running the workflow, add these **repository Actions secrets** in GitHub:
+**Settings → Secrets and variables → Actions → New repository secret**
+
+- `SUPABASE_ACCESS_TOKEN`: a Supabase personal access token for an account that has access to project `raujzsawwpmixwlcgcgs`.
+- `SUPABASE_DB_PASSWORD`: the database password for that Supabase project.
+
+Never paste either value into source files or into a chat. The workflow uses them only on the GitHub-hosted deployment runner.
+
+The existing `LOVABLE_API_KEY` should remain in the Supabase/Lovable Edge Function server environment. The currently working function already reads it with `Deno.env.get("LOVABLE_API_KEY")`; a function redeploy does not require putting it in the browser or GitHub. Do not add the `mle_` personal key to GitHub or the website source.
+
+After both GitHub secrets are configured:
+1. Open the repository's **Actions** tab.
+2. Select **Deploy ModelForge public AI backend**.
+3. Choose **Run workflow** and run it on `main`.
+4. Check that both database migration and Edge Function deployment steps succeed.
+
+After the first successful run, later pushes to `backend/supabase/**` or `backend/public-access/**` will deploy automatically.
+
+**Access requirement:** GitHub Actions cannot deploy to a Supabase project using only a project URL or an `mle_` API key. If you cannot obtain a Supabase access token and database password because the project is managed only through Lovable Cloud, the workflow will remain ready but cannot deploy until the project owner provides those credentials or deploys the function through Lovable Cloud.
+
+## What visitors will see
+
+After the public Edge Function has been successfully deployed, visitors can leave the optional personal-key field empty and click **Refine design**. Until then, the older deployed function still requires an `mle_` key.
