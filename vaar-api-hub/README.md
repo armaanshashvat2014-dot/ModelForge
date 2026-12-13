@@ -21,7 +21,7 @@ Create a personal key with `POST /v1/keys`. The full `vaar_live_...` value is re
 
 Use the key with `POST /v1/chat/completions` and `Authorization: Bearer vaar_live_...`.
 
-Default developer-key quota is 20 requests per key per UTC day. Key creation is limited to one per network per UTC day. A key can be revoked through `DELETE /v1/keys/current`. Usage can be checked through `GET /v1/usage`.
+Default developer-key quota is 20 requests per key per UTC day. Key creation is limited to one per network and 10 total per UTC day. A key can be revoked through `DELETE /v1/keys/current`. Usage can be checked through `GET /v1/usage`.
 
 Other routes:
 - `GET /health`
