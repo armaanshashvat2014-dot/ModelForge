@@ -20,7 +20,20 @@
       <div class="ai-mode-panel" id="aiTextPanel" hidden><strong>Describe what you want to design</strong><textarea id="aiDesignPrompt" rows="5" placeholder="Example: A compact desk phone stand with a tilted back, a wide stable base and a cable opening."></textarea></div>
     </div>
     <div class="ai-settings-panel">
-      <p class="panel-help">Your design assistant is connected through the secure project backend.</p>
+      <section class="ai-auth-box" aria-labelledby="aiAuthTitle">
+        <strong id="aiAuthTitle">ModelForge account</strong>
+        <p class="panel-help" id="aiAuthMessage" aria-live="polite">Sign in or create a free account to use AI design refinement.</p>
+        <div id="aiAuthFields">
+          <label class="ai-auth-field">Email address<input id="aiAuthEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label class="ai-auth-field">Password<input id="aiAuthPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"></label>
+          <div class="ai-auth-actions">
+            <button class="button button-primary" id="aiSignIn" type="button">Sign in</button>
+            <button class="button" id="aiSignUp" type="button">Create account</button>
+          </div>
+        </div>
+        <button class="button" id="aiSignOut" type="button" hidden>Sign out</button>
+      </section>
+      <p class="panel-help">Signed-in accounts receive a limited number of AI refinements each day.</p>
       <label class="ai-check"><input id="aiPreserveIntent" type="checkbox" checked> Preserve my original design intent</label>
       <label class="ai-check"><input id="aiPracticalDesign" type="checkbox" checked> Prioritise realistic proportions and practical geometry</label>
       <button class="button button-primary ai-run" id="runAiRefiner" type="button">✦ Refine design</button>
