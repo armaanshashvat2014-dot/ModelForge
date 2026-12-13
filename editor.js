@@ -712,7 +712,7 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
   ].join(' ');
 
   const userContent = input.type === 'sketch'
-    ? [{ type: 'text', text: designInstructions + '\nUser preferences: ' + JSON.stringify(preferences) + '\nThe attached image is the user's design sketch. Interpret its silhouette and intended object.' },
+    ? [{ type: 'text', text: designInstructions + '\nUser preferences: ' + JSON.stringify(preferences) + '\nThe attached image is the submitted design sketch. Interpret its silhouette and intended object.' },
        { type: 'image_url', image_url: { url: input.image } }]
     : designInstructions + '\nUser design input: ' + JSON.stringify(input) + '\nUser preferences: ' + JSON.stringify(preferences);
 
