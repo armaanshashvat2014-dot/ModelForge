@@ -665,7 +665,9 @@ function showAuthMessage(message, isError = false) {
 
 function updateApiKeyUI() {
   const active = Boolean(activeApiKey);
-  if (refineButton) refineButton.disabled = !active;
+  // The shared public backend will not require a visitor key. Until it is deployed,
+  // a visitor can optionally enter their own mle_ key to use the currently live endpoint.
+  if (refineButton) refineButton.disabled = false;
   if (clearKeyButton) clearKeyButton.hidden = !active;
   if (useKeyButton) useKeyButton.disabled = active;
   if (apiKeyInput) {
@@ -673,9 +675,9 @@ function updateApiKeyUI() {
     if (active) apiKeyInput.value = '';
   }
   if (active) {
-    showAuthMessage('Key entered for this browser tab. It will be checked securely by the AI service when you refine a design.');
+    showAuthMessage('Personal key enabled for this browser tab only.');
   } else {
-    showAuthMessage('Enter your personal ModelForge-compatible API key to unlock AI refinement.');
+    showAuthMessage('No key is needed once public access is deployed. For now, you can optionally enter your own mle_ key.');
   }
 }
 
@@ -790,11 +792,6 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
        { type: 'image_url', image_url: { url: input.image } }]
     : designInstructions + '\nUser design input: ' + JSON.stringify(input) + '\nUser preferences: ' + JSON.stringify(preferences);
 
-  if (!activeApiKey) {
-    aiMessage.textContent = 'Enter your personal mle_ API key to use AI refinement.';
-    return;
-  }
-
   button.disabled = true;
   button.textContent = 'Refining…';
   aiMessage.textContent = 'Analysing your design…';
@@ -803,7 +800,7 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + activeApiKey
+        ...(activeApiKey ? { 'Authorization': 'Bearer ' + activeApiKey } : {})
       },
       body: JSON.stringify({
         messages: [
@@ -819,9 +816,13 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
       let detail = responseText;
       try { detail = JSON.parse(responseText).error || JSON.parse(responseText).message || responseText; } catch (_) {}
       if (response.status === 401) {
-        activeApiKey = null;
-        updateApiKeyUI();
-        showAuthMessage('The service rejected this key. Check that it is active and belongs to your account.', true);
+        if (activeApiKey) {
+          activeApiKey = null;
+          updateApiKeyUI();
+          showAuthMessage('The service rejected this key. Check that it is active and belongs to your account.', true);
+        } else {
+          showAuthMessage('The shared keyless backend has not been deployed yet. For now, enter your own mle_ key above.', true);
+        }
       }
       throw new Error('AI request failed (HTTP ' + response.status + '): ' + String(detail).slice(0, 220));
     }
@@ -853,7 +854,7 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
   } catch (error) {
     aiMessage.textContent = 'Could not refine: ' + error.message;
   } finally {
-    button.disabled = !activeApiKey;
+    button.disabled = false;
     button.textContent = '✦ Refine design';
   }
 });
