@@ -664,30 +664,111 @@ function aiModelPayload() {
   if (!selected) throw new Error('Select a 3D object first.');
   return {name:selected.name,geometry:selected.geometry.toJSON(),position:selected.position.toArray(),rotation:selected.rotation.toArray(),scale:selected.scale.toArray(),dimensions:(()=>{const s=new THREE.Box3().setFromObject(selected).getSize(new THREE.Vector3());return{x:s.x,y:s.y,z:s.z};})()};
 }
+function extractAiDesign(payload) {
+  let value = payload?.design || payload?.result || payload?.data || payload;
+  if (value?.choices?.[0]?.message?.content) value = value.choices[0].message.content;
+  else if (value?.message?.content) value = value.message.content;
+  else if (value?.response) value = value.response;
+  else if (value?.content && typeof value.content !== 'object') value = value.content;
+  if (typeof value === 'string') {
+    const cleaned = value.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/,'').trim();
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if (first >= 0 && last > first) value = JSON.parse(cleaned.slice(first, last + 1));
+    else throw new Error('The AI replied, but did not return a structured 3D design. Ask it to return JSON.');
+  }
+  if (value?.geometryType && value?.dimensions) return value;
+  if (value?.geometry_type && value?.dimensions) return { ...value, geometryType: value.geometry_type };
+  throw new Error('The AI response did not include geometryType and dimensions. Check the public-ai-api response format.');
+}
+
 document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
-  const endpoint=AI_ENDPOINT;
-  const button=document.getElementById('runAiRefiner');
+  const endpoint = AI_ENDPOINT;
+  const button = document.getElementById('runAiRefiner');
   let input;
   try {
-    if(aiState.mode==='model') input={type:'model',model:aiModelPayload()};
-    else if(aiState.mode==='sketch'){if(!aiState.sketchData)throw new Error('Draw or upload a sketch first.');input={type:'sketch',image:aiState.sketchData};}
-    else {const prompt=document.getElementById('aiDesignPrompt').value.trim();if(!prompt)throw new Error('Write a short description first.');input={type:'text',prompt};}
-  } catch(error){aiMessage.textContent=error.message;return;}
-  button.disabled=true;button.textContent='Refining…';aiMessage.textContent='Sending your design brief to the connected service…';
+    if (aiState.mode === 'model') input = { type: 'model', model: aiModelPayload() };
+    else if (aiState.mode === 'sketch') {
+      if (!aiState.sketchData) throw new Error('Draw or upload a sketch first.');
+      input = { type: 'sketch', image: aiState.sketchData };
+    } else {
+      const prompt = document.getElementById('aiDesignPrompt').value.trim();
+      if (!prompt) throw new Error('Write a short description first.');
+      input = { type: 'text', prompt };
+    }
+  } catch (error) { aiMessage.textContent = error.message; return; }
+
+  const preferences = {
+    preserveIntent: document.getElementById('aiPreserveIntent').checked,
+    practicalGeometry: document.getElementById('aiPracticalDesign').checked,
+    units: 'mm'
+  };
+  const designInstructions = [
+    'You are the design-refinement assistant inside ModelForge, a browser-based 3D CAD modeller.',
+    'Interpret the user input as a real-world product or object concept. Preserve the intended function and improve practical proportions.',
+    'Return ONLY valid JSON with this exact shape: {"name":"short design name","geometryType":"box|sphere|cylinder|cone|torus","dimensions":{"x":20,"y":20,"z":20},"description":"brief explanation"}.',
+    'All dimensions must be positive numbers in millimetres. Choose the closest useful base solid and realistic overall dimensions.',
+    'Do not include markdown fences or text outside the JSON.'
+  ].join(' ');
+
+  const userContent = input.type === 'sketch'
+    ? [{ type: 'text', text: designInstructions + '\nUser preferences: ' + JSON.stringify(preferences) + '\nThe attached image is the user's design sketch. Interpret its silhouette and intended object.' },
+       { type: 'image_url', image_url: { url: input.image } }]
+    : designInstructions + '\nUser design input: ' + JSON.stringify(input) + '\nUser preferences: ' + JSON.stringify(preferences);
+
+  button.disabled = true;
+  button.textContent = 'Refining…';
+  aiMessage.textContent = 'Analysing your design…';
   try {
-    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,preferences:{preserveIntent:document.getElementById('aiPreserveIntent').checked,practicalGeometry:document.getElementById('aiPracticalDesign').checked,units:'mm'}})});
-    if(!response.ok)throw new Error('AI service returned HTTP '+response.status+'.');
-    const result=await response.json();
-    if(!result||typeof result!=='object'||!['box','sphere','cylinder','cone','torus'].includes(result.geometryType))throw new Error('The service response needs geometryType: box, sphere, cylinder, cone, or torus.');
-    const dims=result.dimensions||{};
-    const dimensions={x:Math.max(1,Number(dims.x)||20),y:Math.max(1,Number(dims.y)||20),z:Math.max(1,Number(dims.z)||20)};
-    aiState.pendingDesign={name:String(result.name||'AI refined concept').slice(0,80),geometryType:result.geometryType,dimensions,description:String(result.description||'Refined concept ready to preview.').slice(0,500)};
-    document.getElementById('aiPreviewName').textContent=aiState.pendingDesign.name;
-    document.getElementById('aiPreviewDescription').textContent=aiState.pendingDesign.description+' Suggested size: '+dimensions.x+' × '+dimensions.y+' × '+dimensions.z+' mm.';
-    document.getElementById('aiRefinerPreview').hidden=false;
-    aiMessage.textContent='Refinement received. Review the concept before applying it.';
-  } catch(error){aiMessage.textContent='Could not refine: '+error.message;}
-  finally{button.disabled=false;button.textContent='✦ Refine design';}
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: 'Return a practical CAD concept as strict JSON only.' },
+          { role: 'user', content: userContent }
+        ],
+        input,
+        preferences
+      })
+    });
+    const responseText = await response.text();
+    if (!response.ok) {
+      let detail = responseText;
+      try { detail = JSON.parse(responseText).error || JSON.parse(responseText).message || responseText; } catch (_) {}
+      throw new Error('AI request failed (HTTP ' + response.status + '): ' + String(detail).slice(0, 220));
+    }
+    let payload;
+    try { payload = JSON.parse(responseText); }
+    catch (_) { payload = responseText; }
+    const result = extractAiDesign(payload);
+    if (!['box', 'sphere', 'cylinder', 'cone', 'torus'].includes(result.geometryType)) {
+      throw new Error('The AI returned an unsupported base shape: ' + result.geometryType);
+    }
+    const dims = result.dimensions || {};
+    const dimensions = {
+      x: Math.max(1, Math.min(10000, Number(dims.x) || 20)),
+      y: Math.max(1, Math.min(10000, Number(dims.y) || 20)),
+      z: Math.max(1, Math.min(10000, Number(dims.z) || 20))
+    };
+    aiState.pendingDesign = {
+      name: String(result.name || 'AI refined concept').slice(0, 80),
+      geometryType: result.geometryType,
+      dimensions,
+      description: String(result.description || 'Refined concept ready to preview.').slice(0, 500)
+    };
+    document.getElementById('aiPreviewName').textContent = aiState.pendingDesign.name;
+    document.getElementById('aiPreviewDescription').textContent =
+      aiState.pendingDesign.description + ' Suggested size: ' +
+      dimensions.x + ' × ' + dimensions.y + ' × ' + dimensions.z + ' mm.';
+    document.getElementById('aiRefinerPreview').hidden = false;
+    aiMessage.textContent = 'Refinement received. Review the concept before applying it.';
+  } catch (error) {
+    aiMessage.textContent = 'Could not refine: ' + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = '✦ Refine design';
+  }
 });
 document.getElementById('applyAiDesign')?.addEventListener('click',()=>{
   const design=aiState.pendingDesign;if(!design)return;
