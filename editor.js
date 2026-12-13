@@ -799,6 +799,11 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
     if (!response.ok) {
       let detail = responseText;
       try { detail = JSON.parse(responseText).error || JSON.parse(responseText).message || responseText; } catch (_) {}
+      if (response.status === 401) {
+        activeApiKey = null;
+        updateApiKeyUI();
+        showAuthMessage('The service rejected this key. Check that it is active and belongs to your account.', true);
+      }
       throw new Error('AI request failed (HTTP ' + response.status + '): ' + String(detail).slice(0, 220));
     }
     let payload;
