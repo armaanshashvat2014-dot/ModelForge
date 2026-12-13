@@ -17,7 +17,7 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
 [vars]
-DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 GLOBAL_DAILY_LIMIT = "30"
 PUBLIC_DAILY_LIMIT = "10"
 PUBLIC_IP_DAILY_LIMIT = "3"
