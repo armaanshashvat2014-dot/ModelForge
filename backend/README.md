@@ -47,9 +47,9 @@ Before running the workflow, add these **repository Actions secrets** in GitHub:
 
 Never paste either value into source files or into a chat. The workflow uses them only on the GitHub-hosted deployment runner.
 
-The existing `LOVABLE_API_KEY` should remain in the Supabase/Lovable Edge Function server environment. The currently working function already reads it with `Deno.env.get("LOVABLE_API_KEY")`; a function redeploy does not require putting it in the browser or GitHub. Do not add the `mle_` personal key to GitHub or the website source.
+The currently deployed function already reads `LOVABLE_API_KEY` from the server environment. The workflow can optionally sync this key from a third GitHub Actions secret named `LOVABLE_API_KEY`. Add that secret only if you have the actual Lovable AI Gateway provider key and want GitHub Actions to manage its server-side copy. Do **not** use your personal `mle_` key here.
 
-After both GitHub secrets are configured:
+After the required GitHub secrets are configured (and the optional `LOVABLE_API_KEY`, if you want to sync it):
 1. Open the repository's **Actions** tab.
 2. Select **Deploy ModelForge public AI backend**.
 3. Choose **Run workflow** and run it on `main`.
