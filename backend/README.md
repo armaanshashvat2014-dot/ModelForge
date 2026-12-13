@@ -1,48 +1,35 @@
-# ModelForge AI backend deployment
+# ModelForge AI backend
 
-This folder contains the server-side files for the ModelForge AI Refiner. These files are **not** deployed by GitHub Pages.
+The files in this folder are backend source and SQL. GitHub Pages does **not** deploy them.
 
-## 1. Create the daily usage counter
+## Current live behaviour
 
-In the Supabase project `raujzsawwpmixwlcgcgs`, open **SQL Editor**, paste and run:
+The currently deployed `public-ai-api` still requires a personal `mle_` API key in the browser. That is why each visitor currently has to provide a key.
 
-`supabase/migrations/20261213000000_modelforge_ai_usage.sql`
+The AI provider key is a different secret: `LOVABLE_API_KEY`. It belongs only in Lovable Cloud's server-side Secrets / Edge Function environment. Never put either private key in `editor.js`, HTML, or GitHub Pages.
 
-The migration creates an RLS-protected usage table and an atomic RPC. The default limit in the Edge Function is **10 requests per account per UTC day**.
+## Public access without visitor API keys
 
-## 2. Update the Edge Function
+When Lovable credits are available, deploy the public-access variant:
 
-In Lovable/Supabase, open the existing `public-ai-api` Edge Function and replace its code with:
+1. In Lovable Cloud, keep the existing server-side secrets:
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `LOVABLE_API_KEY`
+2. Run `supabase/migrations/20261213010000_modelforge_public_ai_limits.sql` using Lovable Cloud's database tools / SQL editor.
+3. Replace the deployed `public-ai-api` Edge Function with `public-access/public-ai-api.ts`, then deploy it.
+4. This variant does not ask visitors for `mle_` keys. It keeps the provider key on the server and applies:
+   - 10 requests per network per UTC day;
+   - 100 requests total across ModelForge per UTC day;
+   - request-size validation and origin checks.
+5. After the Edge Function is deployed, remove the temporary personal-key input from the frontend and send requests without an Authorization header.
 
-`supabase/functions/public-ai-api/index.ts`
+**Cost warning:** Public requests consume the owner's Lovable AI allowance. The global daily cap is intentionally conservative. A visitor can still invoke the public endpoint outside the website, so CORS alone is not security; the server-side rate limits are essential. Consider adding a CAPTCHA/Turnstile challenge and monitoring usage before promoting the feature widely.
 
-Deploy the function after saving. Keep the platform's JWT verification enabled (the default). The function expects a signed-in Supabase user's access token in the Authorization header.
+## Existing authenticated/private variant
 
-The function uses these server-side environment values:
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `LOVABLE_API_KEY`
+`supabase/functions/public-ai-api/index.ts` and `supabase/migrations/20261213000000_modelforge_ai_usage.sql` are the earlier sign-in-based option. Do not mix its session-token requirement with the public-access variant above.
 
-Do not put the service-role key or Lovable AI key in ModelForge's browser code or GitHub repository. They must remain server-side secrets.
+## AI shape behaviour
 
-## 3. Enable verified email accounts
-
-In Supabase **Authentication → URL Configuration**, add:
-
-`https://armaanshashvat2014-dot.github.io/ModelForge/editor.html`
-
-to the allowed redirect URLs. Keep email confirmation enabled so new accounts must verify their email before using the AI.
-
-## 4. Add the browser-safe public key
-
-The frontend needs the project's **publishable key** (preferred) or legacy **anon public key**. It is designed for browser use; it is not the service-role key.
-
-In `editor.js`, replace `PASTE_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE` with that public key. Never paste a secret/service-role key there.
-
-## 5. Verify
-
-After the GitHub Pages deployment and Edge Function deployment complete:
-1. Open the editor and create an account.
-2. Confirm the email, then sign in.
-3. Use Text idea or select a model and click Refine design.
-4. The backend should reject signed-out requests and enforce the per-account daily cap.
+The frontend currently asks the AI for one base solid type (`box`, `sphere`, `cylinder`, `cone`, or `torus`) plus overall dimensions. It scales that primitive; it does not generate a detailed custom mesh yet. The refiner first creates a preview. The visitor must click **Apply to workspace** to add it to the 3D scene.
