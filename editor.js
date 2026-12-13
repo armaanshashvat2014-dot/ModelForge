@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
@@ -627,6 +628,104 @@ const aiState = { mode: 'model', sketchData: null, pendingDesign: null };
 const AI_ENDPOINT = 'https://raujzsawwpmixwlcgcgs.supabase.co/functions/v1/public-ai-api';
 const aiMessage = document.getElementById('aiRefinerMessage');
 const aiSketchCanvas = document.getElementById('aiSketchCanvas');
+
+// Supabase publishable/anon keys are designed for browser use.
+// Never place the service-role key or LOVABLE_API_KEY in this file.
+const SUPABASE_URL = 'https://raujzsawwpmixwlcgcgs.supabase.co';
+const SUPABASE_ANON_KEY = 'PASTE_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE';
+const SUPABASE_CONFIGURED = Boolean(SUPABASE_ANON_KEY) &&
+  !SUPABASE_ANON_KEY.includes('PASTE_SUPABASE_');
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentAuthSession = null;
+
+const authMessage = document.getElementById('aiAuthMessage');
+const authFields = document.getElementById('aiAuthFields');
+const authEmail = document.getElementById('aiAuthEmail');
+const authPassword = document.getElementById('aiAuthPassword');
+const signInButton = document.getElementById('aiSignIn');
+const signUpButton = document.getElementById('aiSignUp');
+const signOutButton = document.getElementById('aiSignOut');
+const refineButton = document.getElementById('runAiRefiner');
+
+function showAuthMessage(message, isError = false) {
+  if (!authMessage) return;
+  authMessage.textContent = message;
+  authMessage.classList.toggle('error', isError);
+}
+
+function updateAuthUI(session) {
+  currentAuthSession = session || null;
+  const signedIn = Boolean(currentAuthSession?.access_token);
+  if (authFields) authFields.hidden = signedIn;
+  if (signOutButton) signOutButton.hidden = !signedIn;
+  if (refineButton) refineButton.disabled = !signedIn;
+  if (signedIn) {
+    showAuthMessage('Signed in as ' + (currentAuthSession.user?.email || 'your account') + '. Daily AI usage is limited.');
+  } else if (!SUPABASE_CONFIGURED) {
+    showAuthMessage('Account sign-in is being configured. The public Supabase key still needs to be added.');
+  } else {
+    showAuthMessage('Sign in or create a free account to use AI design refinement.');
+  }
+}
+
+if (SUPABASE_CONFIGURED) {
+  signInButton?.addEventListener('click', async () => {
+    const email = authEmail?.value.trim();
+    const password = authPassword?.value || '';
+    if (!email || !password) return showAuthMessage('Enter your email address and password.', true);
+    signInButton.disabled = true;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      updateAuthUI(data.session);
+    } catch (error) {
+      showAuthMessage(error.message || 'Could not sign in.', true);
+    } finally {
+      signInButton.disabled = false;
+    }
+  });
+
+  signUpButton?.addEventListener('click', async () => {
+    const email = authEmail?.value.trim();
+    const password = authPassword?.value || '';
+    if (!email || !password) return showAuthMessage('Enter your email address and choose a password.', true);
+    if (password.length < 8) return showAuthMessage('Use a password with at least 8 characters.', true);
+    signUpButton.disabled = true;
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.href }
+      });
+      if (error) throw error;
+      if (data.session) updateAuthUI(data.session);
+      else showAuthMessage('Account created. Check your email to confirm the account, then sign in.');
+    } catch (error) {
+      showAuthMessage(error.message || 'Could not create the account.', true);
+    } finally {
+      signUpButton.disabled = false;
+    }
+  });
+
+  signOutButton?.addEventListener('click', async () => {
+    signOutButton.disabled = true;
+    const { error } = await supabase.auth.signOut();
+    if (error) showAuthMessage(error.message || 'Could not sign out.', true);
+    else updateAuthUI(null);
+    signOutButton.disabled = false;
+  });
+
+  supabase.auth.onAuthStateChange((_event, session) => updateAuthUI(session));
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) showAuthMessage(error.message || 'Could not restore your sign-in.', true);
+    updateAuthUI(data?.session || null);
+  });
+} else {
+  if (signInButton) signInButton.disabled = true;
+  if (signUpButton) signUpButton.disabled = true;
+  if (refineButton) refineButton.disabled = true;
+  showAuthMessage('Add the Supabase publishable/anon key in the ModelForge configuration to enable accounts.');
+}
 function updateAiSelectionSummary() {
   const summary = document.getElementById('aiSelectionSummary');
   if (!summary) return;
@@ -716,13 +815,30 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
        { type: 'image_url', image_url: { url: input.image } }]
     : designInstructions + '\nUser design input: ' + JSON.stringify(input) + '\nUser preferences: ' + JSON.stringify(preferences);
 
+  if (!SUPABASE_CONFIGURED) {
+    aiMessage.textContent = 'Account authentication is not configured yet. Add the Supabase publishable/anon key.';
+    return;
+  }
+
+  const { data: sessionResult, error: sessionError } = await supabase.auth.getSession();
+  const accessToken = sessionResult?.session?.access_token;
+  if (sessionError || !accessToken) {
+    updateAuthUI(null);
+    aiMessage.textContent = 'Please sign in before refining a design.';
+    return;
+  }
+
   button.disabled = true;
   button.textContent = 'Refining…';
   aiMessage.textContent = 'Analysing your design…';
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + accessToken
+      },
       body: JSON.stringify({
         messages: [
           { role: 'system', content: 'Return a practical CAD concept as strict JSON only.' },
@@ -766,7 +882,7 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
   } catch (error) {
     aiMessage.textContent = 'Could not refine: ' + error.message;
   } finally {
-    button.disabled = false;
+    button.disabled = !currentAuthSession?.access_token;
     button.textContent = '✦ Refine design';
   }
 });
