@@ -1,0 +1,26 @@
+name = "modelforge-vaar-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "modelforge-vaar-api"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+GLOBAL_DAILY_LIMIT = "30"
+PUBLIC_DAILY_LIMIT = "10"
+PUBLIC_IP_DAILY_LIMIT = "3"
+DEVELOPER_KEY_DAILY_LIMIT = "20"
+KEY_CREATION_DAILY_LIMIT = "1"
+MAX_OUTPUT_TOKENS = "700"
