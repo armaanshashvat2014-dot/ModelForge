@@ -7,7 +7,6 @@ on:
     paths:
       - "backend/supabase/**"
       - "backend/public-access/**"
-      - ".github/workflows/deploy-modelforge-ai.yml"
   workflow_dispatch:
 
 permissions:
