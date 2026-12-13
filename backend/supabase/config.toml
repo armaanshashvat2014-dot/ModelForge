@@ -1,0 +1,4 @@
+project_id = "raujzsawwpmixwlcgcgs"
+
+[functions.public-ai-api]
+verify_jwt = false
