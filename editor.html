@@ -6,7 +6,7 @@
 <section class="ai-refiner" id="aiRefiner">
   <div class="ai-refiner-heading">
     <div><span class="eyebrow">DESIGN INTELLIGENCE</span><h2>AI Design Refiner</h2><p>Start with a rough model, a sketch, or a written idea. Send it to your connected design assistant for a more realistic concept.</p></div>
-    <span class="ai-status" id="aiConnectionStatus">AI service not connected</span>
+    <span class="ai-status" id="aiConnectionStatus">AI design assistant</span>
   </div>
   <div class="ai-refiner-grid">
     <div class="ai-input-panel">
@@ -20,8 +20,7 @@
       <div class="ai-mode-panel" id="aiTextPanel" hidden><strong>Describe what you want to design</strong><textarea id="aiDesignPrompt" rows="5" placeholder="Example: A compact desk phone stand with a tilted back, a wide stable base and a cable opening."></textarea></div>
     </div>
     <div class="ai-settings-panel">
-      <label for="aiEndpoint">AI service endpoint</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/refine">
-      <p class="panel-help">Connect your own secure backend endpoint. Keep provider API keys on the server, never in this browser app.</p>
+      <p class="panel-help">Your design assistant is connected through the secure project backend.</p>
       <label class="ai-check"><input id="aiPreserveIntent" type="checkbox" checked> Preserve my original design intent</label>
       <label class="ai-check"><input id="aiPracticalDesign" type="checkbox" checked> Prioritise realistic proportions and practical geometry</label>
       <button class="button button-primary ai-run" id="runAiRefiner" type="button">✦ Refine design</button>
