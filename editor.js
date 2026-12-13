@@ -624,13 +624,9 @@ updateTutorialProgress();
 // AI Design Refiner: sends the selected model, sketch, or written brief to a
 // user-configured backend. No provider key is stored in this static website.
 const aiState = { mode: 'model', sketchData: null, pendingDesign: null };
-const aiEndpointInput = document.getElementById('aiEndpoint');
+const AI_ENDPOINT = 'https://complex-buddy-ai.lovable.app/functions/v1/public-ai-api';
 const aiMessage = document.getElementById('aiRefinerMessage');
 const aiSketchCanvas = document.getElementById('aiSketchCanvas');
-if (aiEndpointInput) {
-  aiEndpointInput.value = localStorage.getItem('mf-ai-endpoint') || 'https://complex-buddy-ai.lovable.app/functions/v1/public-ai-api';
-  aiEndpointInput.addEventListener('change', () => localStorage.setItem('mf-ai-endpoint', aiEndpointInput.value.trim()));
-}
 function updateAiSelectionSummary() {
   const summary = document.getElementById('aiSelectionSummary');
   if (!summary) return;
@@ -669,8 +665,7 @@ function aiModelPayload() {
   return {name:selected.name,geometry:selected.geometry.toJSON(),position:selected.position.toArray(),rotation:selected.rotation.toArray(),scale:selected.scale.toArray(),dimensions:(()=>{const s=new THREE.Box3().setFromObject(selected).getSize(new THREE.Vector3());return{x:s.x,y:s.y,z:s.z};})()};
 }
 document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
-  const endpoint=aiEndpointInput.value.trim();
-  if(!endpoint){aiMessage.textContent='Connect a backend endpoint first. This static GitHub Pages app cannot safely hold an AI provider key.';return;}
+  const endpoint=AI_ENDPOINT;
   const button=document.getElementById('runAiRefiner');
   let input;
   try {
@@ -707,9 +702,7 @@ document.getElementById('applyAiDesign')?.addEventListener('click',()=>{
 updateAiSelectionSummary();
 
 const aiStatusBadge=document.getElementById('aiConnectionStatus');
-function refreshAiConnectionStatus(){const configured=!!aiEndpointInput.value.trim();aiStatusBadge.textContent=configured?'Endpoint set · connection not yet tested':'AI service not connected';aiStatusBadge.classList.toggle('configured',configured);}
-aiEndpointInput.addEventListener('input',refreshAiConnectionStatus);
-refreshAiConnectionStatus();
+aiStatusBadge.textContent='AI design assistant';
 
 // Undo: remember the scene after each change and step back through those snapshots.
 const undoHistory = [];
