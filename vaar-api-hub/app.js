@@ -6,7 +6,7 @@ function cleanBase(value) {
     return u.origin.replace(/\/$/, "");
   } catch { return ""; }
 }
-let API_BASE = cleanBase(localStorage.getItem("modelforgeVaarApiBase")) ||
+let API_BASE = cleanBase(window.MODELFORGE_VAAR_API_BASE || localStorage.getItem("modelforgeVaarApiBase")) ||
   (location.hostname.endsWith(".workers.dev") ? location.origin : "");
 function updateConnection() {
   $("apiBaseInput").value = API_BASE;
@@ -28,7 +28,7 @@ async function loadModels() {
     if (!r.ok) throw new Error("Model list returned HTTP " + r.status);
     const data = await r.json();
     $("modelSelect").innerHTML = '<option value="auto">Auto — best available</option>';
-    for (const m of data.data || []) {
+    for (const m of data.data || []) {\n      if (m.id === "auto") continue;
       const option = document.createElement("option");
       option.value = m.id;
       option.textContent = m.id;
