@@ -46,7 +46,7 @@ async function clientHash(request, env) {
   return sha(env.IP_HASH_PEPPER + ":" + ip);
 }
 async function findKey(request, env) {
-  const token = (request.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token.startsWith("vaar_live_")) return null;
   const keyHash = await sha(env.KEY_HASH_PEPPER + ":" + token);
   const row = await env.DB.prepare("SELECT id, prefix, revoked_at FROM api_keys WHERE key_hash = ?1")
@@ -60,7 +60,7 @@ async function createKey(request, env) {
   let label = "My application";
   try {
     const body = await request.json();
-    if (typeof body.name === "string") label = body.name.replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 48) || label;
+    if (typeof body.name === "string") label = body.name.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 48) || label;
   } catch {}
   const key = "vaar_live_" + randomHex(32);
   const prefix = key.slice(0, 18);
@@ -180,7 +180,7 @@ async function chat(request, env, mode, keyRow = null) {
 }
 async function route(request, env) {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (request.method === "GET" && path === "/health") return json({ status: "ok", service: "VAAR API Hub", version: "0.1.0" });
   if (request.method === "GET" && path === "/v1/models") {
     return json({ object: "list", data: [
