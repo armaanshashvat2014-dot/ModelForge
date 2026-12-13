@@ -21,19 +21,15 @@
     </div>
     <div class="ai-settings-panel">
       <section class="ai-auth-box" aria-labelledby="aiAuthTitle">
-        <strong id="aiAuthTitle">ModelForge account</strong>
-        <p class="panel-help" id="aiAuthMessage" aria-live="polite">Sign in or create a free account to use AI design refinement.</p>
-        <div id="aiAuthFields">
-          <label class="ai-auth-field">Email address<input id="aiAuthEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
-          <label class="ai-auth-field">Password<input id="aiAuthPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"></label>
-          <div class="ai-auth-actions">
-            <button class="button button-primary" id="aiSignIn" type="button">Sign in</button>
-            <button class="button" id="aiSignUp" type="button">Create account</button>
-          </div>
+        <strong id="aiAuthTitle">AI access key</strong>
+        <p class="panel-help" id="aiAuthMessage" aria-live="polite">Enter your personal ModelForge-compatible key to unlock AI refinement.</p>
+        <label class="ai-auth-field">Private API key<input id="aiApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="mle_..." aria-label="Private API key"></label>
+        <div class="ai-auth-actions">
+          <button class="button button-primary" id="aiUseKey" type="button">Unlock AI</button>
+          <button class="button" id="aiClearKey" type="button" hidden>Clear key</button>
         </div>
-        <button class="button" id="aiSignOut" type="button" hidden>Sign out</button>
       </section>
-      <p class="panel-help">Signed-in accounts receive a limited number of AI refinements each day.</p>
+      <p class="panel-help">Your key stays in this browser tab and is not saved. Each user needs their own key. Never share your key.</p>
       <label class="ai-check"><input id="aiPreserveIntent" type="checkbox" checked> Preserve my original design intent</label>
       <label class="ai-check"><input id="aiPracticalDesign" type="checkbox" checked> Prioritise realistic proportions and practical geometry</label>
       <button class="button button-primary ai-run" id="runAiRefiner" type="button" disabled>✦ Refine design</button>
