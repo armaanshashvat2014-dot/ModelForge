@@ -2,7 +2,7 @@ const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store"
 };
-const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
@@ -34,12 +34,12 @@ function int(value, fallback, max = 100) {
 async function consume(db, bucket, id, limit) {
   return db.prepare(`
     INSERT INTO usage_limits(bucket, bucket_id, usage_date, request_count)
-    VALUES ('global', ?1, ?2, 1)
+    VALUES (?1, ?2, ?3, 1)
     ON CONFLICT(bucket, bucket_id, usage_date)
     DO UPDATE SET request_count = request_count + 1
-    WHERE request_count < ?3
+    WHERE request_count < ?4
     RETURNING request_count
-  `).bind(bucket + ":" + id, today(), limit).first();
+  `).bind(bucket, id, today(), limit).first();
 }
 async function clientHash(request, env) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
