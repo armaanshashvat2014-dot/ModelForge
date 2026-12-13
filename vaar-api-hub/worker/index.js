@@ -57,6 +57,8 @@ async function createKey(request, env) {
   const ip = await clientHash(request, env);
   const issue = await consume(env.DB, "issue", ip, int(env.KEY_CREATION_DAILY_LIMIT, 1, 3));
   if (!issue) return json({ error: "This network has reached its daily key-creation limit." }, 429);
+  const issueGlobal = await consume(env.DB, "issue-global", "all", int(env.KEY_CREATION_GLOBAL_DAILY_LIMIT, 10, 50));
+  if (!issueGlobal) return json({ error: "The shared daily developer-key creation limit has been reached." }, 429);
   let label = "My application";
   try {
     const body = await request.json();
