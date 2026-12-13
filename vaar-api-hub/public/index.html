@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1019">
+  <meta name="description" content="VAAR API Hub — one OpenAI-compatible API for multiple AI providers, hosted as part of ModelForge.">
+  <title>VAAR API Hub — ModelForge</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-mark">V</span><span>VAAR <b>API HUB</b><small>INSIDE MODELFORGE · PROJECT VAAR</small></span></a>
+    <nav><a href="#playground">Playground</a><a href="#developers">Developer keys</a><a href="#docs">API docs</a></nav>
+    <a class="top-link" href="../editor.html">← 3D Editor</a>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> PROVIDER-NEUTRAL AI GATEWAY</div>
+      <h1>One API.<br><span>Many AI models.</span></h1>
+      <p class="hero-copy">A single OpenAI-compatible API for ModelForge and other developer projects. Try a small public allowance without a key, or create a personal VAAR key for your own apps.</p>
+      <div class="hero-actions"><a class="button primary" href="#playground">Try the playground →</a><a class="button ghost" href="#developers">Generate developer key</a></div>
+      <div class="hero-meta"><span><i class="dot green"></i> Keyless public endpoint</span><span><i class="dot blue"></i> Personal developer keys</span><span><i class="dot violet"></i> Provider fallback</span></div>
+    </section>
+    <section class="stat-row">
+      <article class="stat-card"><span class="stat-label">API FORMAT</span><strong>OpenAI-compatible</strong><small>Chat completions</small></article>
+      <article class="stat-card"><span class="stat-label">ACCESS</span><strong>Two modes</strong><small>Public + developer</small></article>
+      <article class="stat-card"><span class="stat-label">ROUTING</span><strong>Automatic</strong><small>Configured providers only</small></article>
+      <article class="stat-card"><span class="stat-label">FAIR USE</span><strong>Server-enforced</strong><small>Daily quotas</small></article>
+    </section>
+    <section class="section" id="connect">
+      <div class="section-heading"><div><div class="eyebrow">CONNECT BACKEND</div><h2>Gateway address</h2><p>When opened from GitHub Pages, paste the deployed Cloudflare Worker URL here. When served by the Worker itself, it connects automatically.</p></div></div>
+      <div class="panel connect-panel">
+        <label for="apiBaseInput">API base URL</label>
+        <div class="connect-row"><input id="apiBaseInput" type="url" placeholder="https://your-worker.your-subdomain.workers.dev" autocomplete="url"><button class="button primary" id="saveApiBase" type="button">Connect</button></div>
+        <p class="small-note" id="connectionStatus" aria-live="polite">Backend not connected yet. The dashboard is part of ModelForge; the API Worker must be deployed separately.</p>
+      </div>
+    </section>
+    <section class="section" id="playground">
+      <div class="section-heading"><div><div class="eyebrow">TEST IT</div><h2>Public AI playground</h2><p>Use the shared keyless route. It has a small daily allowance to protect provider quotas.</p></div><span class="pill">No personal key needed</span></div>
+      <div class="playground-grid">
+        <div class="panel prompt-panel">
+          <label for="prompt">Your prompt</label>
+          <textarea id="prompt" rows="7" maxlength="6000">Explain how a 3D printer turns a digital model into a physical object. Keep it simple.</textarea>
+          <label class="model-label" for="modelSelect">Model<select id="modelSelect"><option value="auto">Auto — best available</option></select></label>
+          <button class="button primary run-button" id="sendPrompt" type="button">Send request →</button>
+          <p class="small-note" id="playgroundStatus" aria-live="polite">Connect the backend URL above to start.</p>
+        </div>
+        <div class="panel response-panel">
+          <div class="response-head"><span>RESPONSE</span><button class="copy-button" id="copyResponse" type="button">Copy</button></div>
+          <pre id="responseText">Your AI response will appear here.</pre>
+          <div class="response-foot"><span id="responseProvider">Provider: not used yet</span><span id="responseLatency">—</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="developers">
+      <div class="section-heading"><div><div class="eyebrow">FOR BUILDERS</div><h2>Your own API key</h2><p>Create a separate VAAR key for each app. The secret is shown once and is never stored in plain text.</p></div><span class="pill">Self-service</span></div>
+      <div class="developer-grid">
+        <div class="panel key-panel">
+          <label for="keyName">Application name</label>
+          <input id="keyName" maxlength="48" value="My application" placeholder="e.g. ModelForge">
+          <button class="button primary" id="createKey" type="button">Generate developer key →</button>
+          <p class="small-note" id="keyStatus" aria-live="polite">A new developer key can be created once per network per day in the starter configuration.</p>
+          <div id="newKeyWrap" class="new-key-wrap" hidden><strong>Your new key</strong><div class="key-output"><code id="newKeyValue"></code><button class="copy-button" id="copyKey" type="button">Copy</button></div><p class="small-note">Copy it now. VAAR cannot show the original key again.</p></div>
+        </div>
+        <div class="feature-list">
+          <article><span class="feature-icon">01</span><div><b>One key per app</b><p>Keep separate keys for separate projects and revoke a lost key.</p></div></article>
+          <article><span class="feature-icon">02</span><div><b>Standard request format</b><p>Use familiar chat-completion request bodies and bearer authentication.</p></div></article>
+          <article><span class="feature-icon">03</span><div><b>Fair-use limits</b><p>Daily quotas are checked in the backend, not just in the browser.</p></div></article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="docs">
+      <div class="section-heading"><div><div class="eyebrow">QUICK START</div><h2>Use the API</h2><p>Both routes return an OpenAI-style chat-completion response.</p></div></div>
+      <div class="docs-grid">
+        <article class="panel doc-card"><div class="doc-title"><span class="pill green-pill">PUBLIC</span><b>No key required</b></div><code class="endpoint">POST /public/v1/chat/completions</code><pre><code>curl -X POST "$VAAR_URL/public/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"auto","messages":[{"role":"user","content":"Hello!"}]}'</code></pre></article>
+        <article class="panel doc-card"><div class="doc-title"><span class="pill blue-pill">DEVELOPER</span><b>Personal VAAR key</b></div><code class="endpoint">POST /v1/chat/completions</code><pre><code>curl -X POST "$VAAR_URL/v1/chat/completions" \
+  -H "Authorization: Bearer vaar_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"auto","messages":[{"role":"user","content":"Hello!"}]}'</code></pre></article>
+      </div>
+      <div class="docs-footer"><span>Current API URL</span><code id="baseUrl">Not connected</code><button class="copy-button" id="copyBaseUrl" type="button">Copy URL</button></div>
+    </section>
+    <section class="notice"><div class="notice-icon">i</div><div><b>Free allocations are limited, not unlimited.</b><p>Requests use the configured provider account's quota. VAAR applies shared and per-network caps. When a provider quota is exhausted, that provider may fail or the gateway may use another configured fallback. Do not send confidential or sensitive data through shared free-tier keys.</p></div></section>
+  </main>
+  <footer><span>© <span id="year"></span> VAAR API Hub · project-VAAR</span><a href="../index.html">Back to ModelForge home</a></footer>
+  <script src="./app.js" defer></script>
+</body>
+</html>
