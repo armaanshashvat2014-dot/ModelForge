@@ -624,7 +624,7 @@ updateTutorialProgress();
 // AI Design Refiner: sends the selected model, sketch, or written brief to a
 // user-configured backend. No provider key is stored in this static website.
 const aiState = { mode: 'model', sketchData: null, pendingDesign: null };
-const AI_ENDPOINT = 'https://complex-buddy-ai.lovable.app/functions/v1/public-ai-api';
+const AI_ENDPOINT = 'https://raujzsawwpmixwlcgcgs.supabase.co/functions/v1/public-ai-api';
 const aiMessage = document.getElementById('aiRefinerMessage');
 const aiSketchCanvas = document.getElementById('aiSketchCanvas');
 function updateAiSelectionSummary() {
