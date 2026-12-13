@@ -20,7 +20,26 @@ host.appendChild(renderer.domElement);
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.target.set(0, 10, 0);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x26334a, 2));
+
+// Recenter the camera on an object so newly created designs are actually in view.
+function focusObjectInViewport(object) {
+  if (!object) return;
+  object.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(object);
+  if (bounds.isEmpty()) return;
+  const center = bounds.getCenter(new THREE.Vector3());
+  const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+  const viewDirection = new THREE.Vector3().subVectors(camera.position, orbit.target);
+  if (viewDirection.lengthSq() < 0.0001) viewDirection.set(1, 0.7, 1);
+  viewDirection.normalize();
+  const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+  const distance = Math.max(35, (sphere.radius / Math.max(Math.sin(halfFov), 0.1)) * 1.45);
+  orbit.target.copy(center);
+  camera.position.copy(center).addScaledVector(viewDirection, distance);
+  camera.lookAt(center);
+  camera.updateProjectionMatrix();
+  orbit.update();
+}
 const light = new THREE.DirectionalLight(0xffffff, 2.5);
 light.position.set(60, 90, 70);
 scene.add(light);
@@ -839,14 +858,25 @@ document.getElementById('runAiRefiner')?.addEventListener('click', async () => {
   }
 });
 document.getElementById('applyAiDesign')?.addEventListener('click',()=>{
-  const design=aiState.pendingDesign;if(!design)return;
+  const design=aiState.pendingDesign;
+  if(!design)return;
   const mesh=addShape(design.geometryType);
   mesh.name=design.name;
   const base=new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
-  mesh.scale.set(design.dimensions.x/(base.x||1),design.dimensions.y/(base.y||1),design.dimensions.z/(base.z||1));
-  mesh.updateMatrixWorld(true);updateFields();renderList();recordFeature('Apply AI refined concept');
-  aiMessage.textContent='Concept added to your workspace. Review dimensions and geometry before manufacturing.';
-  document.getElementById('aiRefinerPreview').hidden=true;aiState.pendingDesign=null;
+  mesh.scale.set(
+    design.dimensions.x/(base.x||1),
+    design.dimensions.y/(base.y||1),
+    design.dimensions.z/(base.z||1)
+  );
+  mesh.updateMatrixWorld(true);
+  updateFields();
+  renderList();
+  recordFeature('Apply AI refined concept');
+  focusObjectInViewport(mesh);
+  document.getElementById('viewport')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  aiMessage.textContent='Concept added and focused in the 3D viewport. You can now edit its size and position.';
+  document.getElementById('aiRefinerPreview').hidden=true;
+  aiState.pendingDesign=null;
 });
 updateAiSelectionSummary();
 
