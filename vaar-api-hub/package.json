@@ -1,0 +1,13 @@
+{
+  "name": "modelforge-vaar-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:apply": "wrangler d1 migrations apply modelforge-vaar-api --remote",
+    "check": "node --check worker/index.js"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
