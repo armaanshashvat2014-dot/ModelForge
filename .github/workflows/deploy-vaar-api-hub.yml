@@ -43,17 +43,27 @@ jobs:
         run: npm run check
 
       - name: Validate deployment secrets
+        id: credentials
         shell: bash
         run: |
           set -euo pipefail
+          missing=()
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_D1_DATABASE_ID VAAR_KEY_HASH_PEPPER VAAR_IP_HASH_PEPPER; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Missing required GitHub Actions secret: $name"
+            if [[ -z "${!name}" ]]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "::error::Add the required GitHub Actions secrets before running this workflow manually: ${missing[*]}"
               exit 1
             fi
-          done
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare deployment skipped because required repository secrets are not configured yet."
+            exit 0
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
 
       - name: Insert D1 database ID into deployment config
+        if: steps.credentials.outputs.deploy == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -64,12 +74,15 @@ jobs:
           fi
 
       - name: Apply D1 migrations
+        if: steps.credentials.outputs.deploy == 'true'
         run: npx wrangler d1 migrations apply modelforge-vaar-api --remote --config wrangler.deploy.toml
 
       - name: Deploy Worker
+        if: steps.credentials.outputs.deploy == 'true'
         run: npx wrangler deploy --config wrangler.deploy.toml
 
       - name: Configure required server secrets
+        if: steps.credentials.outputs.deploy == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -77,6 +90,7 @@ jobs:
           printf '%s' "$VAAR_IP_HASH_PEPPER" | npx wrangler secret put IP_HASH_PEPPER --config wrangler.deploy.toml
 
       - name: Configure optional provider fallbacks
+        if: steps.credentials.outputs.deploy == 'true'
         shell: bash
         run: |
           set -euo pipefail
