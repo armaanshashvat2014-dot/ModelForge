@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuildOn Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0d13;color:#f5f4fa;font:14px Arial,sans-serif}
+header{height:65px;background:#151620;border-bottom:1px solid #30303c;display:flex;align-items:center;padding:0 18px;gap:18px}
+.logo{font-size:21px;font-weight:900}.logo span{color:#a78bfa}
+button{background:#242535;color:white;border:1px solid #39394b;padding:10px 14px;border-radius:8px;cursor:pointer}
+button:hover{background:#39304e}
+.primary{background:#a78bfa;color:#171222;font-weight:bold;border:0}
+header .primary{margin-left:auto}
+main{display:grid;grid-template-columns:220px 1fr 250px;gap:12px;padding:12px;height:calc(100vh - 65px)}
+.panel{background:#171821;border:1px solid #30313e;border-radius:10px;overflow:auto}
+h3{font-size:13px;margin:0 0 16px}
+.library,.inspector{padding:16px}
+.upload{border:1px dashed #806bb9;border-radius:9px;padding:22px 10px;text-align:center;cursor:pointer;color:#c6b7ff}
+.file{padding:12px;background:#222331;margin-top:8px;border-radius:7px;overflow:hidden;cursor:pointer;font-size:12px}
+.center{display:flex;flex-direction:column;gap:12px;min-width:0}
+.preview{flex:1;min-height:230px;display:flex;flex-direction:column;padding:12px}
+.screen{background:#050507;flex:1;min-height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:6px}
+video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+#titleOverlay{position:absolute;top:82%;left:50%;transform:translate(-50%,-50%);font-weight:bold;font-size:38px;color:white;text-align:center;text-shadow:2px 2px 5px black;white-space:pre-wrap;pointer-events:none}
+.controls{display:flex;align-items:center;gap:10px;padding-top:12px;flex-wrap:wrap}
+.timeline{height:250px;padding:14px;flex-shrink:0}
+.track{height:50px;border-bottom:1px solid #30303c;display:flex;align-items:center;gap:8px}
+.track label{width:55px;font-size:10px;color:#aaa}
+.clip{background:#57447e;border:1px solid #a78bfa;padding:10px;border-radius:6px;overflow:hidden;white-space:nowrap;cursor:pointer;min-width:100px;font-size:11px}
+.clip.selected{outline:2px solid #fff}
+input[type=range]{accent-color:#a78bfa;width:100%}
+.field{margin:18px 0}
+.field label{display:flex;justify-content:space-between;font-size:11px;color:#c6c6d1;margin-bottom:8px}
+input[type=text]{width:100%;background:#252632;color:white;border:1px solid #424253;padding:10px;border-radius:7px}
+small{color:#9292a3}
+@media(max-width:850px){
+main{height:auto;display:flex;flex-direction:column}
+.center{min-height:550px}
+.library{order:2}.center{order:1}.inspector{order:3}
+.timeline{height:210px}
+header{padding:0 10px}.logo{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">BUILDON <span>STUDIO</span></div>
+<small>VIDEO EDITOR</small>
+<button id="importButton">＋ Import</button>
+<button class="primary" id="exportButton">Export ↗</button>
+<input type="file" id="fileInput" accept="video/*" hidden>
+</header>
+<main>
+<aside class="panel library">
+<h3>MEDIA LIBRARY</h3>
+<label class="upload" for="fileInput">
+＋<br><br>Import video<br><small>Choose a local video</small>
+</label>
+<div id="mediaList"></div>
+</aside>
+
+<section class="center">
+<div class="panel preview">
+<h3>PREVIEW</h3>
+<div class="screen">
+<video id="video" playsinline></video>
+<div id="titleOverlay"></div>
+</div>
+<div class="controls">
+<button id="play">▶ Play</button>
+<button id="start">|◀</button>
+<span id="clock">00:00 / 00:00</span>
+<input type="range" id="seek" min="0" max="100" value="0" style="flex:1">
+</div>
+</div>
+
+<div class="panel timeline">
+<h3>TIMELINE</h3>
+<div class="track"><label>VIDEO</label><div id="videoClip"></div></div>
+<div class="track"><label>TEXT</label><div id="textClip"></div></div>
+<div class="track"><label>AUDIO</label><small>Audio mixing — coming next</small></div>
+<br>
+<button id="split">✂ Split</button>
+<button id="delete">Delete</button>
+</div>
+</section>
+
+<aside class="panel inspector">
+<h3>INSPECTOR</h3>
+<small id="selectedName">No video selected</small>
+
+<div class="field">
+<label>Brightness <output id="brightnessOut">100%</output></label>
+<input type="range" id="brightness" min="50" max="150" value="100">
+</div>
+<div class="field">
+<label>Contrast <output id="contrastOut">100%</output></label>
+<input type="range" id="contrast" min="50" max="150" value="100">
+</div>
+<div class="field">
+<label>Saturation <output id="saturationOut">100%</output></label>
+<input type="range" id="saturation" min="0" max="200" value="100">
+</div>
+<hr style="border-color:#30303c">
+<h3>TEXT EDITOR</h3>
+<input type="text" id="title" placeholder="Enter your title">
+<div class="field">
+<label>Font size <output id="sizeOut">38px</output></label>
+<input type="range" id="size" min="16" max="90" value="38">
+</div>
+<div class="field">
+<label>Vertical position</label>
+<input type="range" id="position" min="10" max="90" value="82">
+</div>
+<button id="clearTitle">Clear title</button>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video');
+let url=null,segments=[],selected=0,playing=false;
+
+function format(t){
+ t=Math.max(0,t||0);
+ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+}
+function load(file){
+ if(url)URL.revokeObjectURL(url);
+ url=URL.createObjectURL(file);
+ video.src=url;
+ video.onloadedmetadata=()=>{
+  segments=[{name:file.name,start:0,end:video.duration}];
+  selected=0;
+  render();
+ };
+ $('mediaList').innerHTML='';
+ const item=document.createElement('div');
+ item.className='file';
+ item.textContent='🎬 '+file.name;
+ item.onclick=()=>{video.currentTime=0;};
+ $('mediaList').append(item);
+ $('selectedName').textContent=file.name;
+}
+$('fileInput').onchange=e=>{
+ if(e.target.files[0])load(e.target.files[0]);
+ e.target.value='';
+};
+$('importButton').onclick=()=>$('fileInput').click();
+
+function render(){
+ $('videoClip').innerHTML='';
+ segments.forEach((s,i)=>{
+  const b=document.createElement('div');
+  b.className='clip '+(i===selected?'selected':'');
+  b.textContent=s.name+' · '+format(s.end-s.start);
+  b.style.width=Math.max(110,(s.end-s.start)*12)+'px';
+  b.onclick=()=>{selected=i;video.currentTime=s.start;render();};
+  $('videoClip').append(b);
+ });
+ $('selectedName').textContent=segments[selected]?.name||'No selection';
+}
+$('play').onclick=()=>{
+ if(!video.src)return;
+ if(video.paused)video.play();else video.pause();
+};
+$('start').onclick=()=>{if(segments[selected])video.currentTime=segments[selected].start;};
+video.onplay=()=>{$('play').textContent='Ⅱ Pause';};
+video.onpause=()=>{$('play').textContent='▶ Play';};
+video.ontimeupdate=()=>{
+ $('clock').textContent=format(video.currentTime)+' / '+format(video.duration);
+ $('seek').value=video.duration?video.currentTime/video.duration*100:0;
+ const s=segments[selected];
+ if(s&&video.currentTime>=s.end&&!video.paused)video.pause();
+};
+$('seek').oninput=()=>{if(video.duration)video.currentTime=video.duration*$('seek').value/100;};
+
+$('split').onclick=()=>{
+ const s=segments[selected];
+ if(!s)return alert('Import a video first');
+ const t=video.currentTime;
+ if(t<=s.start+.1||t>=s.end-.1)return alert('Move the playhead inside the clip.');
+ const second={...s,start:t};
+ s.end=t;
+ segments.splice(selected+1,0,second);
+ selected++;
+ render();
+};
+$('delete').onclick=()=>{
+ if(!segments.length)return;
+ segments.splice(selected,1);
+ selected=Math.max(0,selected-1);
+ video.pause();
+ if(segments[selected])video.currentTime=segments[selected].start;
+ render();
+};
+
+['brightness','contrast','saturation'].forEach(id=>{
+ $(id).oninput=()=>{
+  $(id+'Out').textContent=$(id).value+'%';
+  video.style.filter=`brightness(${$('brightness').value}%) contrast(${$('contrast').value}%) saturate(${$('saturation').value}%)`;
+ };
+});
+function updateText(){
+ $('titleOverlay').textContent=$('title').value;
+ $('titleOverlay').style.fontSize=$('size').value+'px';
+ $('titleOverlay').style.top=$('position').value+'%';
+ $('sizeOut').textContent=$('size').value+'px';
+ $('textClip').innerHTML=$('title').value?'<div class="clip" style="background:#80532e">T · '+$('title').value.replace(/[<>&"]/g,'')+'</div>':'';
+}
+['title','size','position'].forEach(id=>$(id).oninput=updateText);
+$('clearTitle').onclick=()=>{$('title').value='';updateText();};
+
+// Export selected section as a rendered WebM.
+$('exportButton').onclick=async()=>{
+ const s=segments[selected];
+ if(!s||!url)return alert('Import a video first.');
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)
+  return alert('This browser does not support video export.');
+
+ const canvas=document.createElement('canvas');
+ canvas.width=video.videoWidth||1280;
+ canvas.height=video.videoHeight||720;
+ const ctx=canvas.getContext('2d');
+ const stream=canvas.captureStream(30);
+ let recorder, chunks=[];
+ try{
+  recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+ }catch(e){return alert('WebM export is not supported in this browser.');}
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ const done=new Promise(resolve=>recorder.onstop=resolve);
+ video.pause();
+ video.currentTime=s.start;
+ await new Promise(resolve=>{
+  if(Math.abs(video.currentTime-s.start)<.05)resolve();
+  else video.onseeked=resolve;
+ });
+ recorder.start();
+ await video.play();
+ const draw=()=>{
+  ctx.filter=`brightness(${$('brightness').value}%) contrast(${$('contrast').value}%) saturate(${$('saturation').value}%)`;
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const text=$('title').value;
+  if(text){
+   const size=Number($('size').value)*canvas.width/900;
+   ctx.filter='none';
+   ctx.font=`bold ${size}px Arial`;
+   ctx.textAlign='center';
+   ctx.textBaseline='middle';
+   ctx.lineWidth=4;
+   ctx.strokeStyle='black';
+   ctx.fillStyle='white';
+   ctx.strokeText(text,canvas.width/2,canvas.height*Number($('position').value)/100);
+   ctx.fillText(text,canvas.width/2,canvas.height*Number($('position').value)/100);
+  }
+  if(video.currentTime<s.end&&!video.ended)requestAnimationFrame(draw);
+  else{video.pause();recorder.stop();}
+ };
+ requestAnimationFrame(draw);
+ await done;
+ stream.getTracks().forEach(t=>t.stop());
+ const blob=new Blob(chunks,{type:'video/webm'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='BuildOn-Studio.webm';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+</script>
+</body>
+</html>
