@@ -5,9 +5,10 @@
 <title>BuildOn Studio 2.0</title>
 <style>
 :root{--bg:#090d14;--panel:#101722;--panel2:#141e2b;--line:#233144;--muted:#8493a8;--text:#edf3fb;--accent:#7c5cff;--cyan:#39c6d8;--green:#36d399;--orange:#ffb454;--red:#ff657a;--r:12px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}button,input,select{font:inherit}button{color:inherit;border:1px solid var(--line);background:#182333;border-radius:8px;padding:8px 11px;cursor:pointer;transition:.15s}button:hover{background:#223249;border-color:#405675}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent)}.primary:hover{background:#6b4ce8}.quiet{background:transparent}.danger:hover{border-color:var(--red);color:var(--red)}.app{height:100vh;display:grid;grid-template-rows:54px 1fr 27px}.top{display:flex;align-items:center;gap:14px;padding:0 16px;background:#0d131d;border-bottom:1px solid var(--line)}.brand{font-weight:850;letter-spacing:.7px;font-size:14px}.brand i{font-style:normal;color:#a998ff}.projectname{color:var(--muted);border-left:1px solid var(--line);padding-left:15px}.topright{margin-left:auto;display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);padding:5px 9px;border-radius:20px;color:var(--muted);font-size:11px}.workspace{min-height:0;display:grid;grid-template-columns:245px minmax(400px,1fr) 275px;gap:8px;padding:8px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-height:0;overflow:hidden}.left{display:flex;flex-direction:column}.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--muted);padding:13px 5px}.tabs button.active{color:white;border-bottom:2px solid var(--accent)}.sectionhead{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px;font-size:11px;font-weight:800;letter-spacing:.8px;color:#b9c6d7}.smallmuted{font-size:11px;color:var(--muted)}.media-actions{padding:8px 12px}.import{width:100%;border:1px dashed #465b78;background:#162235;padding:13px}.media-list{padding:5px 9px;overflow:auto;flex:1}.asset{display:flex;gap:9px;align-items:center;padding:8px;border-radius:8px;cursor:grab;border:1px solid transparent}.asset:hover,.asset.selected{background:#192638;border-color:#334965}.thumb{width:48px;height:34px;background:linear-gradient(135deg,#273b56,#111a28);border-radius:5px;display:grid;place-items:center;color:#a8b8ce;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}.assetname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.assetmeta{font-size:10px;color:var(--muted);margin-top:3px}.center{display:grid;grid-template-rows:minmax(260px,1fr) 300px;gap:8px;min-width:0;min-height:0}.viewer{display:grid;grid-template-rows:38px 1fr 48px}.viewhead{display:flex;align-items:center;padding:0 12px;border-bottom:1px solid var(--line);gap:10px}.viewhead strong{font-size:11px;letter-spacing:.8px}.viewstage{position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at center,#1a2637,#080c12 75%);overflow:hidden;min-height:0}.canvaswrap{position:relative;width:min(92%,850px);height:min(90%,480px);aspect-ratio:16/9;background:#05070a;box-shadow:0 15px 50px #0009;overflow:hidden;display:grid;place-items:center}.canvaswrap video,.canvaswrap img{width:100%;height:100%;object-fit:contain}.canvaswrap video{background:#000}.placeholder{text-align:center;color:#75869d}.placeholder .big{font-size:38px;display:block;margin-bottom:10px}.overlaytitle{position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);font-size:42px;font-weight:800;text-shadow:0 3px 10px #000;white-space:pre-wrap;text-align:center;max-width:90%;pointer-events:none}.transport{display:flex;align-items:center;justify-content:center;gap:9px;border-top:1px solid var(--line)}.transport button{padding:6px 10px}.timecode{font-variant-numeric:tabular-nums;color:#b6c6d8;font-size:12px;min-width:82px;text-align:center}.timeline{display:grid;grid-template-rows:42px 28px 1fr;min-height:0}.tlhead{display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--line)}.tlhead strong{font-size:11px;letter-spacing:.8px;margin-right:auto}.tlhead button{padding:6px 9px;font-size:11px}.ruler{display:flex;align-items:center;position:relative;border-bottom:1px solid var(--line);margin-left:112px;color:#7d8da3;font-size:10px;overflow:hidden}.ruler span{position:absolute;transform:translateX(-50%)}.tracks{overflow:auto;position:relative}.track{height:52px;display:flex;border-bottom:1px solid #1b2736;min-width:700px}.tracklabel{width:112px;flex:none;padding:8px 10px;background:#121b28;border-right:1px solid var(--line);font-size:10px;font-weight:800;color:#9cacc0;display:flex;align-items:center;gap:7px}.tracklabel b{width:7px;height:7px;border-radius:50%;background:var(--cyan)}.tracklane{position:relative;flex:1;background-image:linear-gradient(90deg,transparent 99%,#233144 100%);background-size:100px 100%;min-width:0}.clip{position:absolute;top:6px;height:39px;min-width:26px;border-radius:6px;padding:5px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px;font-weight:700;cursor:grab;border:1px solid #ffffff22;box-shadow:inset 0 1px #ffffff12}.clip.video{background:linear-gradient(110deg,#245a76,#247d8a)}.clip.audio{background:linear-gradient(110deg,#285b49,#238c68)}.clip.title{background:linear-gradient(110deg,#644c9d,#8a5bb4)}.clip.image{background:linear-gradient(110deg,#75502b,#b27a38)}.clip.selected{outline:2px solid #fff;outline-offset:1px}.clip small{display:block;font-weight:500;opacity:.7}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#ff617b;z-index:5;pointer-events:none}.playhead:before{content:'';position:absolute;top:0;left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #ff617b}.right{display:flex;flex-direction:column;overflow:auto}.inspector-head{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.inspector-head strong{font-size:11px;letter-spacing:.8px}.inspector-content{padding:12px;display:flex;flex-direction:column;gap:13px}.fieldgroup{border-bottom:1px solid var(--line);padding-bottom:12px}.fieldtitle{font-size:10px;font-weight:800;color:#9eafc3;letter-spacing:.8px;margin-bottom:10px}.field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:#b9c6d7;font-size:11px}.field input[type=range]{width:125px;accent-color:var(--accent)}.field input[type=number],.field input[type=text],.field select{width:115px;background:#0b121c;border:1px solid var(--line);color:white;border-radius:6px;padding:6px}.field input[type=checkbox]{accent-color:var(--accent)}.field textarea{width:100%;background:#0b121c;border:1px solid var(--line);color:white;border-radius:6px;padding:8px;resize:vertical}.status{display:flex;align-items:center;gap:8px;padding:0 12px;background:#0d131d;border-top:1px solid var(--line);color:#8091a7;font-size:10px}.status .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}.status span:last-child{margin-left:auto}.modalback{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20}.modal{width:min(440px,92vw);background:#121c29;border:1px solid #33465f;border-radius:14px;padding:18px;box-shadow:0 20px 70px #000a}.modal h2{font-size:16px;margin:0 0 12px}.modal p{color:var(--muted);line-height:1.5}.modalrow{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);background:#1d2b3d;border:1px solid #415a78;border-radius:9px;padding:10px 15px;z-index:30;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.hidden{display:none!important}@media(max-width:1050px){.workspace{grid-template-columns:205px minmax(360px,1fr)}.right{display:none}}@media(max-width:700px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-rows:54px 1fr 27px}.workspace{display:flex;flex-direction:column}.left{height:220px}.center{display:flex;flex-direction:column}.viewer{height:340px}.timeline{height:300px}.right{display:flex;max-height:450px}.topright .pill{display:none}}
-</style></head>
+</style><style>.viewstage>.canvaswrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}#previewVideo,#previewImage,#titleOverlay{display:none!important}#stage{position:absolute;inset:0;width:100%;height:100%}#emptyPreview{position:relative;z-index:1}#guide{position:absolute;border:1px dashed var(--orange);pointer-events:none;box-shadow:0 0 0 999px #ffb45418;z-index:2}.bo{display:flex;gap:6px;margin-left:auto}.bo select,.bo button,.pane input{background:#0b121c;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:11px}.bo .primary{background:var(--accent)}.viewhead>.smallmuted{margin-left:0!important}.viewhead>strong,#viewerMode{white-space:nowrap}#viewerMode{display:none}.tlhead{overflow-x:auto;white-space:nowrap}.tlhead>*{flex:none}.pane{display:flex;flex-direction:column;gap:9px;padding:12px;overflow:auto}.pane[hidden],.left>[hidden]{display:none!important}.pane input{display:block;width:100%;margin-top:5px}#boList{display:grid;gap:6px}.cover{position:fixed;inset:0;background:#05080dee;z-index:100;display:grid;place-items:center}.cover div{display:grid;gap:14px;width:min(420px,90vw);text-align:center}.cover progress{width:100%;accent-color:var(--accent)}</style>
+</head>
 <body><div class="app">
-<header class="top"><div class="brand"><i>▰</i> BUILDON STUDIO</div><div class="projectname" id="projectLabel">Untitled Project</div><span class="pill">LOCAL-FIRST · 2.0</span><div class="topright"><button class="quiet" id="newBtn">New</button><button id="saveBtn">Save project</button><button id="openBtn">Open</button><button class="primary" id="exportBtn">Export video ↗</button></div></header>
+<header class="top"><div class="brand"><i>▰</i> BUILDON STUDIO</div><div class="projectname" id="projectLabel">Untitled Project</div><span class="pill">LOCAL-FIRST · 2.0</span><div class="topright"><button class="quiet" id="newBtn">New</button><button id="saveBtn">Save project</button><button id="openBtn">Open</button><button class="primary" id="exportBtn">Export media ↗</button></div></header>
 <main class="workspace">
 <aside class="panel left"><div class="tabs"><button class="active" data-tab="media">MEDIA</button><button data-tab="project">PROJECT</button><button data-tab="library">LIBRARY</button></div><div class="media-actions"><button class="import" id="importBtn">＋ IMPORT MEDIA</button><input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple hidden><div class="smallmuted" style="margin-top:7px">Video, audio and image files · stays on your device</div></div><div class="sectionhead"><span>MEDIA POOL</span><span id="assetCount">0 ITEMS</span></div><div class="media-list" id="mediaList"><div class="placeholder" style="padding:30px 8px"><span class="big">▧</span>Import media to get started</div></div><div style="padding:9px 12px;border-top:1px solid var(--line)" class="smallmuted">Tip: drag an asset onto a timeline track.</div></aside>
 <section class="center"><div class="panel viewer"><div class="viewhead"><strong>PROGRAM VIEWER</strong><span class="pill" id="viewerMode">TIMELINE</span><span class="smallmuted" style="margin-left:auto">16:9 · Preview</span></div><div class="viewstage"><div class="canvaswrap" id="canvasWrap"><div class="placeholder" id="emptyPreview"><span class="big">▶</span>Your edit appears here</div><video id="previewVideo" playsinline class="hidden"></video><img id="previewImage" class="hidden"><div id="titleOverlay" class="overlaytitle hidden"></div></div></div><div class="transport"><button id="jumpStart" title="Go to start">|◀</button><button id="playBtn" class="primary" title="Play / pause">▶</button><button id="jumpEnd" title="Go to end">▶|</button><span class="timecode" id="timecode">00:00:00.00</span><button id="muteBtn">♫</button></div></div>
@@ -59,10 +60,199 @@ function saveProject(){const data={app:'BuildOn Studio',version:2,name:state.pro
 function openProject(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.clips))throw Error('Invalid project');state.clips=d.clips;state.project=d.name||'Imported Project';state.playhead=d.playhead||0;state.selected=null;render();say('Project opened. Relink media if needed.')}catch(e){say('Could not read this project file')}};r.readAsText(file)}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function modal(title,body,confirm){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalBack').style.display='grid';$('#modalConfirm').onclick=()=>{confirm();$('#modalBack').style.display='none'};$('#modalCancel').onclick=()=>$('#modalBack').style.display='none'}
-async function exportVideo(){const c=clipAt(state.playhead,0)||state.clips.find(x=>x.type==='video');if(!c){say('Add a video clip to V1 before exporting');return}const a=assetBy(c.assetId);if(!a){say('Source media is missing');return}modal('Export video',`<p>Export the selected video clip as a WebM file using your browser's media recorder.</p><div class="field"><span>Resolution</span><select id="expRes"><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="854x480">480p</option></select></div><p class="smallmuted">This single-file build exports one video clip with its visual adjustments and title overlay. Multi-track compositing and mixed audio export are not included yet.</p>`,()=>runExport(c,a))}
-async function runExport(c,a){const [w,h]=$('#expRes').value.split('x').map(Number);const source=document.createElement('video');source.src=a.url;source.muted=true;source.playsInline=true;source.crossOrigin='anonymous';await new Promise((res,rej)=>{source.onloadedmetadata=res;source.onerror=rej});const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');const stream=canvas.captureStream(30);let recorder;try{recorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'})}catch(e){say('This browser cannot record WebM');return}const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{download(new Blob(chunks,{type:'video/webm'}),'BuildOn-Export.webm');say('Export complete')};const start=(c.in||0),end=Math.min(source.duration,start+c.duration);source.currentTime=start;await new Promise(r=>source.onseeked=r);const title=clipAt(state.playhead,3);const draw=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.filter=`brightness(${c.brightness||100}%) contrast(${c.contrast||100}%) saturate(${c.saturation||100}%)`;const scale=Math.min(w/source.videoWidth,h/source.videoHeight);const dw=source.videoWidth*scale,dh=source.videoHeight*scale;ctx.globalAlpha=c.opacity??1;ctx.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh);ctx.filter='none';ctx.globalAlpha=1;if(title){ctx.fillStyle=title.color||'#fff';ctx.font=`800 ${Math.round((title.fontSize||42)*w/1280)}px system-ui`;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(title.text,w/2,h*.82,w*.85);ctx.shadowBlur=0}};recorder.start();const step=()=>{draw();if(source.currentTime>=end||source.ended){recorder.stop();source.pause();return}source.currentTime=Math.min(end,source.currentTime+1/30);source.onseeked=()=>requestAnimationFrame(step)};requestAnimationFrame(step);say('Rendering clip… keep this tab open')}
+
+let ffmpegInstance=null, ffmpegLoading=null;
+async function getFFmpeg(){
+ if(ffmpegInstance)return ffmpegInstance;
+ if(!ffmpegLoading)ffmpegLoading=(async()=>{
+  if(!window.FFmpeg){
+   await new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js';
+    s.onload=resolve;s.onerror=()=>reject(new Error('Could not load the FFmpeg encoder. Check your internet connection.'));
+    document.head.appendChild(s);
+   });
+  }
+  const {createFFmpeg}=window.FFmpeg;
+  const ff=createFFmpeg({log:false,corePath:'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'});
+  await ff.load();ffmpegInstance=ff;return ff;
+ })();
+ return ffmpegLoading;
+}
+function exportVideo(){
+ const mode=$('#exportFormat')?.value||'mp4';
+ const videoClip=clipAt(state.playhead,0)||state.clips.find(x=>x.type==='video');
+ const audioClip=clipAt(state.playhead,2)||state.clips.find(x=>x.type==='audio');
+ const chosen=mode==='mp3'?audioClip:videoClip;
+ if(!chosen){say(mode==='mp3'?'Add an audio clip to the timeline first':'Add a video clip to V1 before exporting');return}
+ const asset=assetBy(chosen.assetId);if(!asset){say('Source media is missing');return}
+ modal('Export media',`<p>Choose the output format. MP4 and MP3 encoding uses FFmpeg.wasm, downloaded on first use.</p>
+ <div class="field"><span>Format</span><select id="expFormat"><option value="mp4" ${mode==='mp4'?'selected':''}>MP4 · H.264 video + audio</option><option value="mp3" ${mode==='mp3'?'selected':''}>MP3 · audio</option><option value="webm">WebM · browser native</option></select></div>
+ <div class="field"><span>Resolution</span><select id="expRes"><option value="1920x1080">1080p</option><option value="1280x720">720p</option><option value="854x480">480p</option></select></div>
+ <p class="smallmuted">MP4 exports the selected video clip with its original audio when available. MP3 exports the selected audio clip. Keep this tab open while rendering.</p>`,()=>runExportFormat($('#expFormat').value,chosen,asset));
+}
+async function runExportFormat(format,c,a){
+ try{
+  if(format==='mp3'){
+   say('Preparing MP3 encoder…');
+   const ff=await getFFmpeg();const input='input_audio'+(a.name.match(/\.[a-z0-9]+$/i)?.[0]||'.bin');
+   ff.FS('writeFile',input,new Uint8Array(await a.file.arrayBuffer()));
+   const out='BuildOn-Export.mp3';
+   const args=['-i',input,'-ss',String(c.in||0),'-t',String(c.duration||a.duration||60),'-vn','-codec:a','libmp3lame','-b:a','192k',out];
+   await ff.run(...args);const data=ff.FS('readFile',out);
+   download(new Blob([data.buffer],{type:'audio/mpeg'}),out);
+   try{ff.FS('unlink',input);ff.FS('unlink',out)}catch(e){}
+   say('MP3 export complete');return;
+  }
+  const [w,h]=$('#expRes').value.split('x').map(Number);
+  const source=document.createElement('video');source.src=a.url;source.muted=false;source.volume=1;source.playsInline=true;
+  await new Promise((res,rej)=>{source.onloadedmetadata=res;source.onerror=()=>rej(new Error('Could not read the video source'))});
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+  const stream=canvas.captureStream(30);
+  if(source.captureStream){const audioStream=source.captureStream();audioStream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+  const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});
+  const chunks=[];const start=c.in||0,end=Math.min(source.duration,start+c.duration);
+  await new Promise((res,rej)=>{source.onseeked=res;source.currentTime=start;setTimeout(()=>rej(new Error('Video seek timed out')),10000)});
+  const title=clipAt(state.playhead,3);
+  const draw=()=>{
+   ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+   ctx.filter=`brightness(${c.brightness||100}%) contrast(${c.contrast||100}%) saturate(${c.saturation||100}%)`;
+   const scale=Math.min(w/source.videoWidth,h/source.videoHeight),dw=source.videoWidth*scale,dh=source.videoHeight*scale;
+   ctx.globalAlpha=c.opacity??1;ctx.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh);ctx.filter='none';ctx.globalAlpha=1;
+   if(title){ctx.fillStyle=title.color||'#fff';ctx.font=`800 ${Math.round((title.fontSize||42)*w/1280)}px system-ui`;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(title.text,w/2,h*.82,w*.85);ctx.shadowBlur=0}
+  };
+  const webmDone=new Promise(resolve=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'}))});
+  recorder.start();await source.play().catch(()=>{});
+  let stopped=false;
+  await new Promise((resolve,reject)=>{
+   const frame=()=>{if(stopped)return;try{draw();if(source.currentTime>=end||source.ended){stopped=true;source.pause();recorder.stop();resolve();return}requestAnimationFrame(frame)}catch(err){stopped=true;recorder.stop();reject(err)}};
+   requestAnimationFrame(frame);
+  });
+  const webm=await webmDone;
+  if(format==='webm'){download(webm,'BuildOn-Export.webm');say('WebM export complete');return}
+  say('Encoding MP4…');
+  const ff=await getFFmpeg();ff.FS('writeFile','render.webm',new Uint8Array(await webm.arrayBuffer()));
+  await ff.run('-i','render.webm','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','BuildOn-Export.mp4');
+  const data=ff.FS('readFile','BuildOn-Export.mp4');download(new Blob([data.buffer],{type:'video/mp4'}),'BuildOn-Export.mp4');
+  try{ff.FS('unlink','render.webm');ff.FS('unlink','BuildOn-Export.mp4')}catch(e){}
+  say('MP4 export complete');
+ }catch(err){console.error(err);say('Export failed: '+(err.message||'unsupported media or browser limitation'))}
+}
 $('#importBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=e=>importFiles(e.target.files);$('#saveBtn').onclick=saveProject;$('#openBtn').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,.buildon.json,application/json';i.onchange=()=>i.files[0]&&openProject(i.files[0]);i.click()};$('#newBtn').onclick=()=>modal('New project','<p>Start a fresh timeline? Your current timeline will be cleared. Save first if you need it.</p>',()=>{checkpoint();state.clips=[];state.selected=null;state.playhead=0;state.project='Untitled Project';render();say('New project created')});$('#exportBtn').onclick=exportVideo;$('#playBtn').onclick=play;$('#jumpStart').onclick=()=>{pause();setPlayhead(0)};$('#jumpEnd').onclick=()=>{pause();setPlayhead(duration())};$('#splitBtn').onclick=split;$('#deleteBtn').onclick=del;$('#duplicateBtn').onclick=duplicate;$('#addTextBtn').onclick=addTitle;$('#zoomIn').onclick=()=>{state.zoom=Math.min(300,state.zoom+20);$('#zoomLabel').textContent=state.zoom+' px/s';renderTimeline()};$('#zoomOut').onclick=()=>{state.zoom=Math.max(30,state.zoom-20);$('#zoomLabel').textContent=state.zoom+' px/s';renderTimeline()};$('#muteBtn').onclick=()=>{state.muted=!state.muted;$('#muteBtn').textContent=state.muted?'♫̸':'♫';updatePreview()};$$('.tracklane').forEach(l=>{l.ondragover=e=>e.preventDefault();l.ondrop=e=>{e.preventDefault();const a=assetBy(e.dataTransfer.getData('text/asset'));if(a){const rect=l.getBoundingClientRect();addAsset(a,+l.dataset.track,Math.max(0,(e.clientX-rect.left)/state.zoom))}};l.onclick=e=>{const rect=l.getBoundingClientRect();pause();setPlayhead(Math.max(0,(e.clientX-rect.left)/state.zoom))}});$('#tracks').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();state.zoom=Math.max(30,Math.min(300,state.zoom+(e.deltaY<0?10:-10)));$('#zoomLabel').textContent=state.zoom+' px/s';renderTimeline()}},{passive:false});document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}else if(e.code==='Space'){e.preventDefault();play()}else if(e.key==='Delete'||e.key==='Backspace')del();else if(e.key.toLowerCase()==='s')split()});
 $('#tracks').addEventListener('click',e=>{if(e.target.classList.contains('tracklane'))return});
+/* ===== BuildOn Studio 3.0 add-on ===== */
+{
+const P={original:['Original 16:9',1920,1080,[5,5,5,5]],igReel:['Instagram Reels',1080,1920,[14,6,35,6]],igFeed:['Instagram Feed 4:5',1080,1350,[5,5,5,5]],fbReel:['Facebook Reels',1080,1920,[14,6,35,6]],fbVideo:['Facebook Video',1920,1080,[5,5,5,5]],ytVideo:['YouTube Video',1920,1080,[5,5,5,5]],ytShort:['YouTube Shorts',1080,1920,[12,12,25,5]]};
+const S={preset:'original',frame:'fit',guides:false,snap:true};
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+const wrap=$('#canvasWrap'),cv=el('<canvas id="stage"></canvas>'),guide=el('<div id="guide"></div>');wrap.append(cv,guide);
+const head=$('.viewhead'),info=head.lastElementChild;
+head.insertBefore(el(`<span class="bo"><select id="boPreset" aria-label="Platform">${opts(Object.fromEntries(Object.entries(P).map(([k,v])=>[k,v[0]])))}</select><select id="boFrame" aria-label="Framing">${opts({fit:'Fit',fill:'Fill',blur:'Blur background'})}</select><button id="boGuides">Safe areas</button></span>`),info);
+
+/* media pool and audio mix */
+const pool=new Map();let ac,master,monitor,recDest,rendering=false;
+function audio(){if(!ac){ac=new AudioContext();master=ac.createGain();monitor=ac.createGain();recDest=ac.createMediaStreamDestination();master.connect(monitor).connect(ac.destination);master.connect(recDest);pool.forEach(wire)}ac.resume()}
+function wire(m){if(ac&&!m.g&&m.el.tagName!=='IMG'){m.g=ac.createGain();ac.createMediaElementSource(m.el).connect(m.g).connect(master)}}
+function media(c){const a=assetBy(c.assetId);if(!a||!a.url)return null;let m=pool.get(c.id);if(!m||m.url!==a.url){const e=document.createElement(a.type==='image'?'img':a.type);m={el:e,url:a.url};e.preload='auto';e.playsInline=true;e.onseeked=e.onloadeddata=e.onload=()=>{if(!state.playing)draw()};e.src=a.url;pool.set(c.id,m);wire(m)}return m}
+function sync(t){state.clips.forEach(c=>{if(c.type==='title')return;const m=media(c);if(!m||c.type==='image')return;const e=m.el,on=t>=c.start&&t<c.start+c.duration,local=(c.in||0)+Math.max(0,t-c.start)*(c.speed||1);
+ const fade=Math.min(1,c.fadeIn?(t-c.start)/c.fadeIn:1,c.fadeOut?(c.start+c.duration-t)/c.fadeOut:1);
+ if(m.g)m.g.gain.value=on?Math.max(0,(c.volume??1)*fade):0;e.playbackRate=c.speed||1;
+ if(on&&state.playing){if(Math.abs(e.currentTime-local)>.3)e.currentTime=local;if(e.paused&&!e.ended)e.play().catch(()=>{})}
+ else{if(!e.paused)e.pause();if((on||(c.start>t&&c.start-t<1.5))&&Math.abs(e.currentTime-local)>.04&&!e.seeking)e.currentTime=local}});
+ for(const id of pool.keys())if(!clipBy(id)){pool.get(id).el.pause?.();pool.delete(id)}
+ if(monitor)monitor.gain.value=state.muted&&!rendering?0:state.master}
+
+/* compositor shared by preview and export */
+const tiny=document.createElement('canvas');
+function paint(ctx,w,h,t){ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+ [0,1].forEach(track=>{const c=clipAt(t,track);if(!c||c.type==='audio'||c.type==='title')return;const m=media(c);if(!m)return;const e=m.el,vw=e.videoWidth||e.naturalWidth,vh=e.videoHeight||e.naturalHeight;if(!vw)return;
+  const mode=c.frame||S.frame,fade=Math.max(0,Math.min(1,c.fadeIn?(t-c.start)/c.fadeIn:1,c.fadeOut?(c.start+c.duration-t)/c.fadeOut:1));
+  ctx.save();ctx.globalAlpha=(c.opacity??1)*fade;
+  if(mode==='blur'&&track===0){tiny.width=Math.ceil(w/32);tiny.height=Math.ceil(h/32);const k=Math.max(tiny.width/vw,tiny.height/vh);tiny.getContext('2d').drawImage(e,(tiny.width-vw*k)/2,(tiny.height-vh*k)/2,vw*k,vh*k);ctx.imageSmoothingQuality='high';ctx.drawImage(tiny,0,0,w,h)}
+  const k=(mode==='fill'?Math.max:Math.min)(w/vw,h/vh)*(c.scale??100)/100;
+  ctx.filter=`brightness(${c.brightness??100}%) contrast(${c.contrast??100}%) saturate(${c.saturation??100}%)`;
+  ctx.translate(w/2+(c.x||0)/100*w,h/2+(c.y||0)/100*h);ctx.rotate((c.rotate||0)*Math.PI/180);ctx.drawImage(e,-vw*k/2,-vh*k/2,vw*k,vh*k);ctx.restore()});
+ const c=clipAt(t,3);if(!c)return;const size=(c.fontSize||42)*Math.min(w,h)/720,safe=P[S.preset][3][2]/100;
+ ctx.save();ctx.globalAlpha=c.opacity??1;ctx.font=`800 ${size}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c.color||'#fff';ctx.shadowColor='#000';ctx.shadowBlur=size/4;
+ const lines=String(c.text).split('\n'),y=h*(1-Math.max(.18,safe+.05)+(c.y||0)/100);
+ lines.forEach((l,i)=>ctx.fillText(l,w*(.5+(c.x||0)/100),y+(i-(lines.length-1)/2)*size*1.15,w*.85));ctx.restore()}
+function draw(){paint(cv.getContext('2d'),cv.width,cv.height,state.playhead);$('#emptyPreview').classList.toggle('hidden',state.clips.some(c=>c.type!=='audio'&&state.playhead>=c.start&&state.playhead<c.start+c.duration))}
+updatePreview=()=>{video.pause();sync(state.playhead);draw()};
+
+function layout(){const[name,w,h,[t,r,b,l]]=P[S.preset],box=$('.viewstage'),k=Math.min((box.clientWidth-16)/w,(box.clientHeight-16)/h);
+ Object.assign(wrap.style,{width:w*k+'px',height:h*k+'px',aspectRatio:'auto'});cv.width=w/2;cv.height=h/2;
+ Object.assign(guide.style,{display:S.guides?'block':'none',inset:`${t}% ${r}% ${b}% ${l}%`});
+ info.textContent=`${w}×${h}`;$('#boPreset').value=S.preset;$('#boFrame').value=S.frame;$('#boGuides').classList.toggle('primary',S.guides);draw()}
+let fit=0;new ResizeObserver(()=>{cancelAnimationFrame(fit);fit=requestAnimationFrame(layout)}).observe($('.viewstage'));
+$('#boPreset').onchange=e=>{S.preset=e.target.value;layout();say(P[S.preset][0]+' size selected')};
+$('#boFrame').onchange=e=>{S.frame=e.target.value;draw()};
+$('#boGuides').onclick=()=>{S.guides=!S.guides;layout()};
+
+/* inspector additions */
+const baseInspector=renderInspector;
+renderInspector=()=>{baseInspector();const c=selected();if(!c)return;const vis=c.type!=='audio';
+ const rows=(vis?[['Position X %','x',-100,100,0],['Position Y %','y',-100,100,0]]:[]).concat(vis&&c.type!=='title'?[['Scale %','scale',10,300,100],['Rotate °','rotate',-180,180,0]]:[],c.type!=='title'?[['Fade in (s)','fadeIn',0,5,0],['Fade out (s)','fadeOut',0,5,0]]:[]);
+ const g=el(`<div class="fieldgroup"><div class="fieldtitle">FRAMING & FADES</div>${vis&&c.type!=='title'?`<div class="field"><span>Framing</span><select data-bo="frame">${opts({'':'Project default',fit:'Fit',fill:'Fill',blur:'Blur background'})}</select></div>`:''}${rows.map(([n,k,a,b,d])=>`<label class="field"><span>${n}</span><input type="number" data-bo="${k}" min="${a}" max="${b}" step="${k.startsWith('fade')?.1:1}" value="${c[k]??d}"></label>`).join('')}</div>`);
+ $('#resetClip').before(g);g.querySelectorAll('[data-bo]').forEach(i=>{const k=i.dataset.bo;if(k==='frame')i.value=c.frame||'';i.onchange=()=>{checkpoint();c[k]=k==='frame'?i.value:+i.value;render()}});
+ const reset=$('#resetClip').onclick;$('#resetClip').onclick=()=>{reset();Object.assign(c,{x:0,y:0,scale:100,rotate:0,fadeIn:0,fadeOut:0,frame:''});render()}};
+
+/* editing tools, snapping drag (undo records the pre-drag state) */
+startDrag=(e,c)=>{if(e.button!==0)return;e.preventDefault();state.selected=c.id;const x=e.clientX,old=c.start,before=snapshot();let moved=false;
+ const move=ev=>{if(Math.abs(ev.clientX-x)<3&&!moved)return;moved=true;let s=Math.max(0,old+(ev.clientX-x)/state.zoom);if(S.snap){const pts=[0,state.playhead,...state.clips.filter(o=>o!==c).flatMap(o=>[o.start,o.start+o.duration])];for(const p of pts){if(Math.abs(s-p)*state.zoom<8){s=p;break}if(Math.abs(s+c.duration-p)*state.zoom<8){s=Math.max(0,p-c.duration);break}}}c.start=s;renderTimeline()};
+ const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);if(moved){state.history.push(before);state.future=[]}render()};addEventListener('pointermove',move);addEventListener('pointerup',up)};
+function trim(side){const c=selected(),d=c?state.playhead-c.start:0;if(!c||d<=.05||d>=c.duration-.05)return say('Select a clip and put the playhead inside it');checkpoint();if(side==='start'){c.in=(c.in||0)+d*(c.speed||1);c.start+=d;c.duration-=d}else c.duration=d;render()}
+function ripple(){const c=selected();if(!c)return;checkpoint();state.clips=state.clips.filter(o=>o!==c);state.clips.forEach(o=>{if(o.track===c.track&&o.start>c.start)o.start=Math.max(0,o.start-c.duration)});state.selected=null;render()}
+const step=n=>{pause();setPlayhead(state.playhead+n/30)};
+[['↶ Undo',undo],['↷ Redo',redo],['Trim start',()=>trim('start')],['Trim end',()=>trim('end')],['Ripple delete',ripple],['‹ Frame',()=>step(-1)],['Frame ›',()=>step(1)],['Snap on',e=>{S.snap=!S.snap;e.target.textContent=S.snap?'Snap on':'Snap off'}]].forEach(([n,f])=>{const b=el(`<button>${n}</button>`);b.onclick=f;$('#zoomOut').before(b)});
+
+/* project saving: JSON file plus full copy (with media) in this browser */
+const data=()=>({app:'BuildOn Studio',version:3,name:state.project,clips:state.clips,playhead:state.playhead,settings:{...S},assets:state.assets.map(a=>({id:a.id,name:a.name,type:a.type,duration:a.duration}))});
+const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('buildon',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'name'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)})};
+function load(d){pause();state.clips=d.clips;state.project=d.name||'Imported Project';state.playhead=d.playhead||0;state.selected=null;state.history=[];state.future=[];Object.assign(S,{preset:'original',frame:'fit'},d.settings);
+ state.assets=(d.assets||[]).map(a=>{const have=state.assets.find(h=>h.name===a.name&&h.type===a.type&&h.file);const file=a.file||have?.file;return{...a,file,url:file?URL.createObjectURL(file):''}});
+ pool.clear();uid=1+Math.max(0,...[...state.clips,...state.assets].map(o=>+String(o.id).slice(1)||0));renderAssets();render();layout();
+ const miss=state.assets.filter(a=>!a.file).length;say(miss?`Opened. Import ${miss} missing file(s) to relink.`:'Project opened')}
+const baseImport=importFiles;
+importFiles=files=>{const rest=[...files].filter(f=>{const a=state.assets.find(a=>!a.file&&a.name===f.name);if(a){a.file=f;a.url=URL.createObjectURL(f)}return !a});baseImport(rest);renderAssets();render()};
+openProject=file=>file.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.clips))throw 0;load(d)}).catch(()=>say('Could not read this project file'));
+saveProject=()=>{download(new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}),(state.project.replace(/[^a-z0-9-_]/gi,'_')||'buildon-project')+'.buildon.json');say('Project file saved')};
+$('#saveBtn').onclick=saveProject;
+
+/* Project and Library tabs */
+const left=$('.left'),mediaParts=[...left.children].slice(1),panes={project:el('<div class="pane" hidden><label>Project name<input id="boName"></label><button id="boStore" class="primary">Save in this browser (with media)</button><div id="boList"></div></div>'),library:el('<div class="pane" hidden><div class="smallmuted">Add a title at the playhead</div></div>')};left.append(panes.project,panes.library);
+async function list(){$('#boName').value=state.project;const box=$('#boList');try{const all=await tx('readonly',s=>s.getAll());box.innerHTML='';all.forEach(p=>{const b=el(`<button>Open ${esc(p.name)}</button>`);b.onclick=()=>modal('Open saved project',`<p>Replace the current timeline with “${esc(p.name)}”?</p>`,()=>load(p));box.append(b)})}catch(e){box.textContent='Browser storage is unavailable here. Use Save project to keep a file.'}}
+$('#boName').onchange=e=>{state.project=e.target.value.trim()||'Untitled Project';$('#projectLabel').textContent=state.project};
+$('#boStore').onclick=async()=>{try{const d=data();d.assets.forEach((a,i)=>a.file=state.assets[i].file);await tx('readwrite',s=>s.put(d));say('Saved in this browser');list()}catch(e){say('Could not save: storage is full or blocked')}};
+[['Headline','Your headline',72,-55],['Caption','Your caption',34,0],['Call to action','Follow for more',46,-12]].forEach(([n,text,fontSize,y])=>{const b=el(`<button>${n}</button>`);b.onclick=()=>{addTitle();Object.assign(selected(),{text,fontSize,y});render()};panes.library.append(b)});
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(o=>o.classList.toggle('active',o===b));const t=b.dataset.tab;mediaParts.forEach(m=>m.hidden=t!=='media');for(const k in panes)panes[k].hidden=k!==t;if(t==='project')list()});
+
+/* export: renders the whole timeline */
+getFFmpeg=async()=>{if(ffmpegInstance)return ffmpegInstance;if(!window.FFmpeg)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js';s.onload=res;s.onerror=()=>rej(Error('Encoder did not load. Check your internet.'));document.head.append(s)});
+ const ff=window.FFmpeg.createFFmpeg({log:false,mainName:'main',corePath:'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js'});await ff.load();return ffmpegInstance=ff};
+exportVideo=()=>{if(rendering)return;const end=Math.max(0,...state.clips.map(c=>c.start+c.duration));if(!end)return say('Add a clip to the timeline first');if(state.assets.some(a=>!a.file&&state.clips.some(c=>c.assetId===a.id)))return say('Relink missing media before exporting');
+ modal('Export media',`<div class="field"><span>Platform</span><select id="xP">${$('#boPreset').innerHTML}</select></div><div class="field"><span>Format</span><select id="xF">${opts({mp4:'MP4 (H.264 + AAC)',webm:'WebM',mp3:'MP3 (audio only)'})}</select></div><div class="field"><span>Quality</span><select id="xQ">${opts({1:'Full (1080)',0.6666667:'Fast (720)'})}</select></div><p class="smallmuted">Renders all ${fmt(end)} in real time, then encodes. Keep this tab visible. MP4 and MP3 need internet for the encoder.</p>`,()=>{S.preset=$('#xP').value;layout();run($('#xF').value,+$('#xQ').value,end)});$('#xP').value=S.preset};
+async function run(format,q,end){pause();audio();rendering=true;let cancel=false;const cover=el('<div class="cover"><div><b id="xS">Preparing…</b><progress id="xB" max="1" value="0"></progress><button>Cancel export</button></div></div>');document.body.append(cover);cover.querySelector('button').onclick=()=>{cancel=true;cover.remove()};
+ try{const[,W,H]=P[S.preset],c=document.createElement('canvas');c.width=Math.round(W*q/2)*2;c.height=Math.round(H*q/2)*2;const ctx=c.getContext('2d');
+  state.playhead=0;sync(0);await new Promise(r=>setTimeout(r,1200));paint(ctx,c.width,c.height,0);
+  const tracks=[...recDest.stream.getAudioTracks()];if(format!=='mp3')tracks.push(...c.captureStream(30).getVideoTracks());
+  const rec=new MediaRecorder(new MediaStream(tracks),{videoBitsPerSecond:10e6}),chunks=[];rec.ondataavailable=e=>chunks.push(e.data);const done=new Promise(r=>rec.onstop=r);
+  $('#xS').textContent='Rendering timeline…';state.playing=true;rec.start(500);const t0=ac.currentTime;
+  await new Promise((res,rej)=>{const f=()=>{try{const t=ac.currentTime-t0;if(cancel||t>=end)return res();setPlayhead(t);paint(ctx,c.width,c.height,t);const b=$('#xB');if(b)b.value=t/end;requestAnimationFrame(f)}catch(e){rej(e)}};f()});
+  state.playing=false;rec.stop();await done;sync(state.playhead);if(cancel)return say('Export cancelled');
+  let blob=new Blob(chunks,{type:format==='mp3'?'audio/webm':'video/webm'});const name=`BuildOn-${S.preset}.${format}`;
+  if(format!=='webm'){$('#xS').textContent='Encoding '+format.toUpperCase()+'… this can take several minutes';const ff=await getFFmpeg();ff.setProgress(({ratio})=>{const b=$('#xB');if(b&&ratio>=0)b.value=ratio});ff.FS('writeFile','in.webm',new Uint8Array(await blob.arrayBuffer()));
+   await ff.run('-i','in.webm',...(format==='mp3'?['-vn','-c:a','libmp3lame','-b:a','192k']:['-r','30','-c:v','libx264','-preset','ultrafast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart']),'out.'+format);
+   blob=new Blob([ff.FS('readFile','out.'+format).buffer],{type:format==='mp3'?'audio/mpeg':'video/mp4'});ff.FS('unlink','in.webm');ff.FS('unlink','out.'+format)}
+  if(!cancel){download(blob,name);say(name+' exported')}
+ }catch(e){console.error(e);say('Export failed: '+(e.message||'try 720 quality or WebM'))}finally{rendering=false;state.playing=false;pause();cover.remove()}}
+$('#exportBtn').onclick=exportVideo;
+const basePlay=play;play=()=>{if(rendering)return;audio();basePlay();updatePreview()};$('#playBtn').onclick=play;
+addEventListener('keydown',e=>{if(rendering){e.stopImmediatePropagation();e.preventDefault()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopImmediatePropagation();saveProject()}},true);
+}
+
 render();
 })();
 </script></body></html>
